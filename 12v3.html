@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Brinell Hardness Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+#loginOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,#0f172a 0%,#020617 100%);z-index:10000;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(2px);padding:20px}
+.login-box{background:rgba(15,23,42,0.98);padding:60px 50px;border-radius:30px;border:2px solid #38bdf8;box-shadow:0 0 50px rgba(56,189,248,0.4);text-align:center;width:400px;max-width:100%}
+.login-box h2{font-family:'Orbitron',sans-serif;color:#38bdf8;margin-bottom:30px;letter-spacing:3px;font-size:1.4rem}
+.login-box input{width:100%;padding:15px;margin-bottom:20px;background:#000;border:1px solid #334155;color:#fff;border-radius:12px;text-align:center;font-size:1.1rem;outline:none;font-family:'JetBrains Mono',monospace}
+.login-box button{width:100%;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#000;padding:16px;border-radius:12px;font-weight:bold;cursor:pointer;border:none;font-family:'Orbitron',sans-serif;font-size:1rem;transition:0.3s}
+.login-box button:hover{background:#fff;box-shadow:0 0 20px #38bdf8;transform:translateY(-2px)}
+#errorMsg{color:#ff4444;margin-top:15px;display:none}
+:root{--bg:#020617;--card-bg:rgba(15,23,42,0.85);--accent:#38bdf8;--success:#22c55e;--text:#f1f5f9;--glass-border:rgba(255,255,255,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#020617;color:var(--text);font-family:'Rajdhani',sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:30px 20px}
+.dashboard{width:100%;max-width:1300px;background:var(--card-bg);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:40px;padding:40px 35px;box-shadow:0 40px 100px rgba(0,0,0,0.8);position:relative}
+header h1{font-family:'Orbitron',sans-serif;font-size:2.5rem;text-align:center;margin-bottom:8px;background:linear-gradient(to right,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grid-container{display:grid;grid-template-columns:repeat(4,1fr);gap:25px;margin-bottom:40px}
+.input-card{background:rgba(30,41,59,0.6);padding:22px 18px;border-radius:25px;border:1px solid var(--glass-border);transition:all 0.2s;position:relative}
+label{color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:12px;display:block;letter-spacing:1px}
+input{width:100%;background:#000;border:1px solid #334155;border-radius:12px;color:#fff;font-size:1.4rem;padding:10px;font-family:'JetBrains Mono',monospace;text-align:center;transition:border 0.2s}
+input:disabled{background:#1e293b;color:#64748b;border-color:#475569;cursor:not-allowed}
+.res-val{margin-top:15px;background:rgba(34,197,94,0.15);padding:10px;border-radius:10px;color:var(--success);font-weight:bold;text-align:center;font-size:1.1rem}
+.btn-row{display:flex;justify-content:center;gap:20px;margin-top:25px;flex-wrap:wrap}
+button{padding:14px 28px;border-radius:40px;cursor:pointer;font-family:'Orbitron',sans-serif;font-weight:bold;transition:0.25s;border:none;font-size:0.9rem}
+#saveBtn{background:var(--accent);color:#000;box-shadow:0 4px 12px rgba(56,189,248,0.3)}
+#copyFlexBtn{background:#8b5cf6;color:white}
+#clearAllBtn{background:#ef4444;color:#fff}
+button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.table-container{margin-top:40px;overflow-x:auto;border-radius:20px;background:rgba(0,0,0,0.5);max-height:480px;border:1px solid rgba(56,189,248,0.2)}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;min-width:820px}
+th{background:rgba(56,189,248,0.2);padding:18px 12px;color:var(--accent);position:sticky;top:0;backdrop-filter:blur(4px);font-weight:700;white-space:nowrap}
+td{padding:14px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.95rem}
+#settingsPanel,#copyModal,#unlockPanel,#syncSummaryModal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0f172a;padding:35px;border-radius:30px;border:2px solid var(--accent);z-index:10001;width:450px;max-width:92%;box-shadow:0 20px 40px rgba(0,0,0,0.5)}
+#syncSummaryModal{width:500px}
+#copyModal h3,#settingsPanel h2,#unlockPanel h3,#syncSummaryModal h3{color:var(--accent);margin-bottom:20px;font-family:'Orbitron';text-align:center}
+.checkbox-group{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0;max-height:280px;overflow-y:auto;padding:5px}
+.checkbox-group label{display:flex;align-items:center;gap:8px;color:white;font-family:monospace;font-size:1rem;cursor:pointer}
+.checkbox-group input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.modal-buttons{display:flex;gap:12px;justify-content:center;margin-top:15px}
+.modal-buttons button{padding:10px 20px;font-size:0.9rem}
+#syncSummaryContent{color:#e2e8f0;font-size:0.92rem;line-height:1.6;max-height:320px;overflow-y:auto;text-align:left}
+#syncSummaryContent .summary-box{background:rgba(56,189,248,0.1);border-radius:12px;padding:12px 16px;margin-bottom:10px;border-left:4px solid var(--accent)}
+#syncSummaryContent .missing-box{background:rgba(239,68,68,0.12);border-radius:12px;padding:12px 16px;border-left:4px solid #ef4444;color:#fecaca;margin-bottom:10px}
+#syncSummaryContent .missing-list{font-family:'JetBrains Mono',monospace;font-size:0.85rem;margin-top:6px;color:#fca5a5;word-break:break-word}
+#syncSummaryContent .count-big{font-size:2rem;font-weight:bold;color:var(--accent);font-family:'Orbitron';display:block;text-align:center}
+#syncSummaryContent .ok-box{background:rgba(34,197,94,0.15);border-radius:12px;padding:12px 16px;border-left:4px solid #22c55e;color:#86efac}
+.history-controls{position:fixed;bottom:30px;right:30px;display:none;flex-direction:column;gap:12px;z-index:10003}
+#syncBtn{background:#0284c7;color:white;box-shadow:0 4px 15px rgba(2,132,199,0.4)}
+#backToUIBtn{background:var(--accent);color:#000;box-shadow:0 4px 15px rgba(0,0,0,0.3)}
+.history-controls button{padding:12px 24px;border-radius:50px;font-family:'Orbitron',sans-serif;font-weight:bold;cursor:pointer;border:none;font-size:0.9rem;transition:0.2s}
+#toastMsg{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--success);color:white;padding:14px 32px;border-radius:50px;font-weight:bold;display:none;z-index:10002;max-width:90%;text-align:center}
+.footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(56,189,248,0.3);font-family:'Rajdhani',sans-serif;font-size:0.85rem;color:#94a3b8;letter-spacing:1px}
+#settingsBtn{transition:transform 0.3s ease}
+#settingsBtn:hover{transform:rotate(25deg)}
+.edit-card-border{border:2px solid #fbbf24 !important;box-shadow:0 0 8px #fbbf24}
+.lock-icon{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;z-index:10;transition:0.2s;border:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.lock-icon.locked{background:rgba(239,68,68,0.25);color:#ef4444}
+.lock-icon.unlocked{background:rgba(56,189,248,0.2);color:#38bdf8}
+.lock-icon:hover{transform:scale(1.15)}
+.locked-card{background:rgba(30,41,59,0.9) !important;border-color:#475569 !important}
+.locked-card label{color:#64748b !important}
+.autoinc-toggle{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;z-index:10;transition:0.2s;border:2px solid #475569;background:#0f172a;user-select:none;-webkit-tap-highlight-color:transparent;font-weight:bold}
+.autoinc-toggle.off{color:#64748b;border-color:#475569}
+.autoinc-toggle.on{color:#22c55e;border-color:#22c55e;background:rgba(34,197,94,0.15);box-shadow:0 0 8px rgba(34,197,94,0.5)}
+.autoinc-toggle:hover{transform:scale(1.12)}
+.autoinc-toggle .arrow{display:block;line-height:1}
+.autoinc-toggle .tick{position:absolute;font-size:9px;bottom:1px;right:2px;color:#22c55e;display:none}
+.autoinc-toggle.on .tick{display:block}
+
+/* ===== MIC BUTTON (header ke paas, upar right) ===== */
+#miniMicBtn{
+    position:absolute;top:0;right:0;width:48px;height:48px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#1e293b,#0f172a);
+    border:2px solid #475569;color:#94a3b8;font-size:1.3rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;z-index:10005;
+    box-shadow:0 4px 15px rgba(0,0,0,0.5);transition:all 0.2s;
+    user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#miniMicBtn:hover{transform:scale(1.08);border-color:#38bdf8;color:#38bdf8}
+#miniMicBtn.listening{
+    background:radial-gradient(circle at 30% 30%,#dc2626,#7f1d1d);
+    border-color:#ef4444;color:#fff;animation:micPulse 1s infinite;
+}
+@keyframes micPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.7),0 4px 15px rgba(0,0,0,0.5)}
+    50%{box-shadow:0 0 0 12px rgba(239,68,68,0),0 4px 15px rgba(0,0,0,0.5)}
+}
+#miniMicBtn:disabled{opacity:0.4;cursor:not-allowed}
+
+#voicePopup{
+    position:fixed;top:110px;left:50%;transform:translateX(-50%);
+    background:#0f172a;border:2px solid #38bdf8;border-radius:15px;
+    padding:10px 18px;color:#fff;font-size:0.85rem;
+    font-family:'JetBrains Mono',monospace;z-index:10005;display:none;
+    max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    word-wrap:break-word;text-align:center;
+}
+#voicePopup.show{display:block;animation:popIn 0.2s ease}
+#voicePopup .heard{color:#38bdf8;font-weight:bold}
+#voicePopup .success{color:#22c55e}
+#voicePopup .error{color:#ef4444}
+@keyframes popIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+@media (max-width:1024px){
+    .grid-container{grid-template-columns:repeat(2,1fr);gap:18px}
+    .grid-container#gridRow2{grid-template-columns:repeat(2,1fr) !important}
+}
+@media (max-width:768px){
+    body{padding:12px 8px}
+    .dashboard{padding:22px 16px;border-radius:22px}
+    header h1{font-size:1.5rem;letter-spacing:1px}
+    .login-box{padding:40px 24px;border-radius:22px}
+    .login-box h2{font-size:1.1rem;letter-spacing:2px}
+    .grid-container,.grid-container#gridRow2{grid-template-columns:1fr !important;gap:14px;margin-bottom:22px}
+    .input-card{padding:16px 14px;border-radius:18px}
+    label{font-size:0.82rem;margin-bottom:8px}
+    input{font-size:1.15rem;padding:9px}
+    .res-val{font-size:0.95rem;padding:8px;margin-top:10px}
+    .btn-row{gap:10px;margin-top:18px}
+    .btn-row button{flex:1 1 100%;width:100%;padding:13px 16px;font-size:0.82rem}
+    #settingsBtn{top:12px;right:12px;padding:6px 12px;font-size:0.72rem}
+    .table-container{margin-top:25px;max-height:60vh}
+    table{font-size:0.75rem;min-width:820px}
+    th{padding:12px 8px;font-size:0.72rem}
+    td{padding:10px 6px;font-size:0.8rem}
+    td button{padding:5px 8px !important;font-size:0.72rem}
+    .history-controls{bottom:16px;right:16px;gap:10px}
+    .history-controls button{padding:11px 18px;font-size:0.78rem}
+    #settingsPanel,#copyModal,#unlockPanel,#syncSummaryModal{padding:24px 18px;border-radius:22px}
+    .checkbox-group{grid-template-columns:1fr;gap:10px}
+    .modal-buttons{flex-direction:column}
+    .modal-buttons button{width:100%}
+    #toastMsg{padding:12px 20px;font-size:0.85rem;bottom:18px}
+    .footer{margin-top:25px;font-size:0.78rem}
+    .lock-icon{width:28px;height:28px;font-size:14px;top:10px;right:10px}
+    .autoinc-toggle{width:30px;height:30px;font-size:13px;top:10px;right:10px}
+    #miniMicBtn{width:44px;height:44px;font-size:1.1rem;top:-4px;right:0}
+    #voicePopup{top:90px;max-width:280px;font-size:0.78rem}
+}
+@media (max-width:420px){
+    header h1{font-size:1.25rem}
+    .login-box{padding:30px 18px}
+    .login-box input{padding:12px;font-size:1rem}
+    #miniMicBtn{width:40px;height:40px;font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2>🔒 SYSTEM ACCESS</h2>
+        <input type="text" id="userInput" placeholder="Admin ID" autocomplete="off">
+        <input type="password" id="passInput" placeholder="Password" autocomplete="off">
+        <button onclick="checkLogin()">UNLOCK SYSTEM</button>
+        <p id="errorMsg">Invalid Credentials!</p>
+    </div>
+</div>
+
+<div id="settingsPanel">
+    <h2>⚙️ UPDATE CREDENTIALS</h2>
+    <input type="text" id="newID" placeholder="New Username" style="margin-bottom:15px;width:100%;padding:12px;">
+    <input type="password" id="newPass" placeholder="New Password" style="margin-bottom:20px;width:100%;padding:12px;">
+    <div style="display:flex;gap:12px">
+        <button onclick="saveNewPass()" style="background:var(--success);color:white;flex:1;">💾 SAVE</button>
+        <button onclick="closeSettings()" style="background:#ef4444;color:white;flex:1;">CANCEL</button>
+    </div>
+</div>
+
+<div id="unlockPanel">
+    <h3>🔓 UNLOCK FIELD</h3>
+    <p id="unlockFieldName" style="text-align:center;color:#cbd5e1;font-size:0.9rem;margin-bottom:15px;"></p>
+    <input type="password" id="unlockPassInput" placeholder="Enter password" style="margin-bottom:20px;width:100%;padding:12px;">
+    <div style="display:flex;gap:12px">
+        <button onclick="confirmUnlock()" style="background:var(--success);color:white;flex:1;">🔓 UNLOCK</button>
+        <button onclick="closeUnlockPanel()" style="background:#475569;color:white;flex:1;">CANCEL</button>
+    </div>
+</div>
+
+<div id="copyModal">
+    <h3>📋 SELECT FIELDS TO COPY</h3>
+    <p style="text-align:center;color:#cbd5e1;font-size:0.82rem;margin-bottom:12px;">Copies <b>all saved records</b> from history.</p>
+    <div class="checkbox-group" id="copyFieldsList">
+        <label><input type="checkbox" class="copy-field" value="serial" checked> Serial</label>
+        <label><input type="checkbox" class="copy-field" value="date" checked> Date</label>
+        <label><input type="checkbox" class="copy-field" value="load"> Load</label>
+        <label><input type="checkbox" class="copy-field" value="ball"> Ball</label>
+        <label><input type="checkbox" class="copy-field" value="d1" checked> D1</label>
+        <label><input type="checkbox" class="copy-field" value="hb1" checked> HB1</label>
+        <label><input type="checkbox" class="copy-field" value="d2" checked> D2</label>
+        <label><input type="checkbox" class="copy-field" value="hb2" checked> HB2</label>
+        <label><input type="checkbox" class="copy-field" value="d3" checked> D3</label>
+        <label><input type="checkbox" class="copy-field" value="hb3" checked> HB3</label>
+        <label><input type="checkbox" class="copy-field" value="avg" checked> AVG HB</label>
+    </div>
+    <div style="margin:15px 0 5px;text-align:center;">
+        <label style="color:white;display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="copyHeaderCheckbox" style="width:18px;height:18px;margin:0;"> 📋 Include Header
+        </label>
+    </div>
+    <div class="modal-buttons">
+        <button id="confirmCopyBtn" style="background:var(--success);">📋 COPY</button>
+        <button onclick="closeCopyModal()" style="background:#475569;">CLOSE</button>
+    </div>
+</div>
+
+<div id="syncSummaryModal">
+    <h3>☁️ SYNC SUMMARY</h3>
+    <div id="syncSummaryContent"></div>
+    <div class="modal-buttons" style="margin-top:20px;">
+        <button id="syncProceedBtn" style="background:var(--success);">☁️ PROCEED SYNC</button>
+        <button onclick="closeSyncSummary()" style="background:#475569;">CANCEL</button>
+    </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+    <button id="settingsBtn" onclick="openSettings()" style="position:absolute;top:20px;right:25px;background:rgba(56,189,248,0.15);border:1px solid var(--accent);color:var(--accent);padding:8px 18px;border-radius:40px;cursor:pointer;">⚙️ CREDENTIALS</button>
+    
+    <header id="mainHeader" style="position:relative;">
+        <h1>BRINELL TESTER PRO</h1>
+        <p style="text-align:center;color:#64748b;letter-spacing:2px;">VOICE AUTO-FLOW + CLOUD SYNC</p>
+        <button id="miniMicBtn" onclick="toggleVoice()" title="Voice command">🎤</button>
+    </header>
+
+    <div id="inputGrids">
+        <div class="grid-container" id="gridRow1">
+            <div class="input-card" id="card-serial">
+                <button class="autoinc-toggle off" id="autoinc-toggle" onclick="toggleAutoIncrement()" title="Auto increment ON/OFF">
+                    <span class="arrow">⬆️</span><span class="tick">✓</span>
+                </button>
+                <label>🏷️ SERIAL No.</label>
+                <input type="text" id="serial" placeholder="SR-001">
+            </div>
+            <div class="input-card" id="card-date">
+                <button class="lock-icon unlocked" id="lock-date" onclick="toggleLock('date')" title="Lock/Unlock">🔓</button>
+                <label>📅 TEST DATE</label>
+                <input type="date" id="date">
+            </div>
+            <div class="input-card" id="card-load">
+                <button class="lock-icon unlocked" id="lock-load" onclick="toggleLock('load')" title="Lock/Unlock">🔓</button>
+                <label>⚡ LOAD (kgf)</label>
+                <input type="number" id="load" value="3000">
+            </div>
+            <div class="input-card" id="card-ball">
+                <button class="lock-icon unlocked" id="lock-ball" onclick="toggleLock('ball')" title="Lock/Unlock">🔓</button>
+                <label>🔘 BALL DIA (mm)</label>
+                <input type="number" id="ball" value="10">
+            </div>
+        </div>
+        <div class="grid-container" style="grid-template-columns:repeat(3,1fr);" id="gridRow2">
+            <div class="input-card" id="card-d1">
+                <button class="lock-icon unlocked" id="lock-d1" onclick="toggleLock('d1')" title="Lock/Unlock">🔓</button>
+                <label>📏 D1 (mm)</label>
+                <input type="number" step="0.01" id="d1">
+                <div class="res-val">HB1: <span id="h1_val">0</span></div>
+            </div>
+            <div class="input-card" id="card-d2">
+                <button class="lock-icon unlocked" id="lock-d2" onclick="toggleLock('d2')" title="Lock/Unlock">🔓</button>
+                <label>📏 D2 (mm)</label>
+                <input type="number" step="0.01" id="d2">
+                <div class="res-val">HB2: <span id="h2_val">0</span></div>
+            </div>
+            <div class="input-card" id="card-d3">
+                <button class="lock-icon unlocked" id="lock-d3" onclick="toggleLock('d3')" title="Lock/Unlock">🔓</button>
+                <label>📏 D3 (mm)</label>
+                <input type="number" step="0.01" id="d3">
+                <div class="res-val">HB3: <span id="h3_val">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="buttonRow" class="btn-row">
+        <button id="saveBtn" onclick="handleSaveOrUpdate()">💾 SAVE RECORD</button>
+        <button onclick="showDataOnly()">📊 VIEW HISTORY</button>
+        <button onclick="openCopyModal()">📋 COPY FIELDS</button>
+        <button id="clearAllBtn" onclick="clearAllData()">🗑️ DELETE ALL</button>
+    </div>
+
+    <div class="table-container">
+        <table id="dataTable" style="display:none">
+            <thead>
+                <tr>
+                    <th>SERIAL</th><th>DATE</th><th>LOAD</th><th>BALL</th>
+                    <th>D1</th><th>HB1</th><th>D2</th><th>HB2</th>
+                    <th>D3</th><th>HB3</th><th>AVG HB</th><th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer">Developed by NIRAJ KUMAR</div>
+</div>
+
+<div id="toastMsg">✅ DATA SAVED!</div>
+<div class="history-controls" id="historyControls">
+    <button id="syncBtn" onclick="syncToGoogleSheet()">☁️ SYNC TO CLOUD</button>
+    <button id="backToUIBtn" onclick="showUIOnly()">◀ Back to UI</button>
+</div>
+
+<div id="voicePopup"></div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMVnLeMroVTxssvTonMJWG1M5kLDZ7H-b3AeZJijFpEuGhHs-yVNv0GbMyA7X39SnP/exec";
+
+let storage = JSON.parse(localStorage.getItem("hardness_records")) || [];
+let editIndex = null;
+
+const LOCK_FIELDS = ['date', 'load', 'ball', 'd1', 'd2', 'd3'];
+const LOCK_LABELS = { date:'Test Date', load:'Load (kgf)', ball:'Ball Dia (mm)', d1:'D1 (mm)', d2:'D2 (mm)', d3:'D3 (mm)' };
+let lockState = {};
+let pendingUnlockField = null;
+let autoIncrement = false;
+
+function loadLockState(){ try{ const s=JSON.parse(localStorage.getItem("fieldLocks"))||{}; LOCK_FIELDS.forEach(f=>{lockState[f]=!!s[f];}); }catch{ LOCK_FIELDS.forEach(f=>{lockState[f]=false;}); } }
+function saveLockState(){ localStorage.setItem("fieldLocks", JSON.stringify(lockState)); }
+function loadAutoIncrement(){ try{ autoIncrement = localStorage.getItem("autoIncrement")==="true"; }catch{ autoIncrement=false; } }
+function saveAutoIncrement(){ localStorage.setItem("autoIncrement", autoIncrement?"true":"false"); }
+function applyAutoIncrementUI(){ const b=document.getElementById('autoinc-toggle'); if(!b) return; if(autoIncrement){b.classList.remove('off');b.classList.add('on');}else{b.classList.remove('on');b.classList.add('off');} }
+function toggleAutoIncrement(){ autoIncrement=!autoIncrement; saveAutoIncrement(); applyAutoIncrementUI(); showToast(autoIncrement?'⬆️ Auto increment ON':'⬆️ Auto increment OFF'); }
+
+function parseSerial(str){ const m=String(str||"").match(/^([A-Za-z\-_]*)(\d+)([A-Za-z\-_]*)$/); if(!m) return null; return {prefix:m[1],num:parseInt(m[2],10),numLength:m[2].length,suffix:m[3]}; }
+function buildSerial(p,n,l,s){ return p+String(n).padStart(l,'0')+s; }
+function nextSerial(c){ const p=parseSerial(c); if(!p) return ""; return buildSerial(p.prefix,p.num+1,p.numLength,p.suffix); }
+
+function applyLockToField(field){
+    const input=document.getElementById(field), btn=document.getElementById('lock-'+field), card=document.getElementById('card-'+field);
+    if(!input||!btn||!card) return;
+    if(lockState[field]){ input.disabled=true; input.readOnly=true; input.setAttribute('tabindex','-1'); btn.innerHTML='🔒'; btn.classList.remove('unlocked'); btn.classList.add('locked'); card.classList.add('locked-card'); }
+    else{ input.disabled=false; input.readOnly=false; input.removeAttribute('tabindex'); btn.innerHTML='🔓'; btn.classList.remove('locked'); btn.classList.add('unlocked'); card.classList.remove('locked-card'); }
+}
+function applyAllLocks(){ LOCK_FIELDS.forEach(f=>applyLockToField(f)); }
+function toggleLock(field){
+    if(lockState[field]){
+        pendingUnlockField=field;
+        document.getElementById('unlockFieldName').innerText='Field: '+LOCK_LABELS[field];
+        document.getElementById('unlockPassInput').value='';
+        document.getElementById('unlockPanel').style.display='block';
+        setTimeout(()=>document.getElementById('unlockPassInput').focus(),100);
+    } else { lockState[field]=true; saveLockState(); applyLockToField(field); showToast('🔒 '+LOCK_LABELS[field]+' locked'); }
+}
+function confirmUnlock(){
+    if(!pendingUnlockField) return;
+    const pwd=document.getElementById('unlockPassInput').value;
+    const storedPass=localStorage.getItem("appPass")||"1234";
+    if(pwd===storedPass||pwd==="NIRAJ KUMAR"){
+        lockState[pendingUnlockField]=false; saveLockState(); applyLockToField(pendingUnlockField); showToast('🔓 '+LOCK_LABELS[pendingUnlockField]+' unlocked'); closeUnlockPanel();
+    } else { alert('❌ Incorrect password.'); document.getElementById('unlockPassInput').value=''; document.getElementById('unlockPassInput').focus(); }
+}
+function closeUnlockPanel(){ document.getElementById('unlockPanel').style.display='none'; pendingUnlockField=null; document.getElementById('unlockPassInput').value=''; }
+
+function focusNextUnlockedField(fromField){
+    const order=['serial','d1','d2','d3']; const fromIdx=order.indexOf(fromField); if(fromIdx===-1) return null;
+    for(let i=fromIdx+1;i<order.length;i++){ const f=order[i]; if(f==='serial') return document.getElementById('serial'); if(!lockState[f]) return document.getElementById(f); }
+    return null;
+}
+function focusSerial(){ const el=document.getElementById('serial'); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } }
+function isLastUnlockedDiam(field){ const order=['d1','d2','d3']; const idx=order.indexOf(field); for(let i=idx+1;i<order.length;i++){ if(!lockState[order[i]]) return false; } return true; }
+function afterAutoSave(){ handleSaveOrUpdate(); setTimeout(()=>focusSerial(),60); }
+function setupEnterNavigation(){
+    const fields={ serial:document.getElementById('serial'), d1:document.getElementById('d1'), d2:document.getElementById('d2'), d3:document.getElementById('d3') };
+    fields.serial.addEventListener('keypress',(e)=>{ if(e.key!=='Enter') return; e.preventDefault(); const next=focusNextUnlockedField('serial'); if(next) next.focus(); else handleSaveOrUpdate(); });
+    ['d1','d2','d3'].forEach(f=>{
+        fields[f].addEventListener('keypress',(e)=>{
+            if(e.key!=='Enter') return; e.preventDefault();
+            if(lockState[f]){ const next=focusNextUnlockedField(f); if(next) next.focus(); else afterAutoSave(); return; }
+            if(!isLastUnlockedDiam(f)){ const next=focusNextUnlockedField(f); if(next) next.focus(); } else { afterAutoSave(); }
+        });
+    });
+}
+
+function checkLogin(){
+    const user=document.getElementById('userInput').value, pass=document.getElementById('passInput').value;
+    const storedID=localStorage.getItem("appID")||"admin", storedPass=localStorage.getItem("appPass")||"1234";
+    if((user==="NIRAJ KUMAR"&&pass==="NIRAJ KUMAR")||(user===storedID&&pass===storedPass)){
+        document.getElementById('loginOverlay').style.display='none'; initApp();
+    } else {
+        document.getElementById('errorMsg').style.display='block';
+        setTimeout(()=>document.getElementById('errorMsg').style.display='none',2000);
+    }
+}
+function openSettings(){ document.getElementById('settingsPanel').style.display='block'; }
+function closeSettings(){ document.getElementById('settingsPanel').style.display='none'; }
+function saveNewPass(){
+    let newID=document.getElementById('newID').value.trim(), newPass=document.getElementById('newPass').value.trim();
+    if(newID&&newPass){ localStorage.setItem("appID",newID); localStorage.setItem("appPass",newPass); alert("Credentials updated!"); closeSettings(); }
+    else { alert("Enter both fields"); }
+}
+
+function calcHB(load,ballDia,indentDia){
+    let P=parseFloat(load),D=parseFloat(ballDia),d=parseFloat(indentDia);
+    if(!P||!D||!d||d>=D) return 0;
+    return (2*P)/(Math.PI*D*(D-Math.sqrt(D*D-d*d)));
+}
+function recalcAllFields(){
+    let load=document.getElementById("load").value, ball=document.getElementById("ball").value;
+    ['d1','d2','d3'].forEach((id,i)=>{
+        let val=document.getElementById(id).value;
+        let hbVal=val?Math.round(calcHB(load,ball,val)):0;
+        document.getElementById(`h${i+1}_val`).innerText=hbVal;
+    });
+}
+function getCurrentAvgHB(){
+    let hb1=parseFloat(document.getElementById("h1_val").innerText);
+    let hb2=parseFloat(document.getElementById("h2_val").innerText);
+    let hb3=parseFloat(document.getElementById("h3_val").innerText);
+    let valid=[hb1,hb2,hb3].filter(v=>v>0);
+    return valid.length?(valid.reduce((a,b)=>a+b,0)/valid.length).toFixed(2):"0.00";
+}
+
+function addEditCardBorder(){ document.querySelectorAll('.input-card').forEach(c=>c.classList.add('edit-card-border')); }
+function removeEditCardBorder(){ document.querySelectorAll('.input-card').forEach(c=>c.classList.remove('edit-card-border')); }
+
+function startEdit(index){
+    const isHistoryVisible=document.getElementById('dataTable').style.display==='table';
+    if(isHistoryVisible) showUIOnly();
+    const record=storage[index]; if(!record) return;
+    editIndex=index;
+    const setIfUnlocked=(id,val)=>{ if(!lockState[id]){ const el=document.getElementById(id); if(el) el.value=val; } };
+    document.getElementById('serial').value=record.serial||"";
+    setIfUnlocked('date',record.date||"");
+    setIfUnlocked('load',record.load||"3000");
+    setIfUnlocked('ball',record.ball||"10");
+    setIfUnlocked('d1',record.d1||"");
+    setIfUnlocked('d2',record.d2||"");
+    setIfUnlocked('d3',record.d3||"");
+    recalcAllFields();
+    document.getElementById('saveBtn').innerHTML="🔄 UPDATE RECORD";
+    addEditCardBorder();
+    showToast("✏️ Editing record: "+record.serial);
+}
+function cancelEditMode(){
+    if(editIndex!==null){
+        editIndex=null;
+        document.getElementById('saveBtn').innerHTML="💾 SAVE RECORD";
+        removeEditCardBorder(); clearDiametersOnly(); recalcAllFields(); showToast("✏️ Edit cancelled");
+    }
+}
+function clearDiametersOnly(){
+    if(!lockState.d1) document.getElementById('d1').value="";
+    if(!lockState.d2) document.getElementById('d2').value="";
+    if(!lockState.d3) document.getElementById('d3').value="";
+}
+function clearInputFieldsForNew(){
+    if(!lockState.date) document.getElementById('date').value=new Date().toISOString().split('T')[0];
+    if(!lockState.d1) document.getElementById('d1').value="";
+    if(!lockState.d2) document.getElementById('d2').value="";
+    if(!lockState.d3) document.getElementById('d3').value="";
+    recalcAllFields();
+}
+
+function saveData(){
+    let serial=document.getElementById("serial").value.trim();
+    if(!serial){ showToast("⚠️ Serial number required!"); return; }
+    let loadVal=document.getElementById("load").value, ballVal=document.getElementById("ball").value;
+    let d1Val=document.getElementById("d1").value, d2Val=document.getElementById("d2").value, d3Val=document.getElementById("d3").value;
+    let hb1=document.getElementById("h1_val").innerText, hb2=document.getElementById("h2_val").innerText, hb3=document.getElementById("h3_val").innerText;
+    let avgHB=getCurrentAvgHB();
+    const newRecord={serial,date:document.getElementById("date").value,load:loadVal,ball:ballVal,d1:d1Val,h1:hb1,d2:d2Val,h2:hb2,d3:d3Val,h3:hb3,avg:avgHB};
+    if(editIndex!==null){ storage[editIndex]=newRecord; showToast("✅ Record Updated!"); cancelEditMode(); }
+    else {
+        storage.push(newRecord); showToast("✅ New Record Saved!");
+        if(autoIncrement){ const ns=nextSerial(serial); document.getElementById('serial').value=ns; }
+        clearInputFieldsForNew();
+    }
+    persist();
+    if(editIndex===null) document.getElementById('saveBtn').innerHTML="💾 SAVE RECORD";
+}
+function handleSaveOrUpdate(){ saveData(); }
+function deleteItem(idx){ if(confirm("Delete this record?")){ if(editIndex===idx) cancelEditMode(); storage.splice(idx,1); persist(); showToast("🗑️ Deleted"); } }
+function clearAllData(){
+    const password=prompt("⚠️ DELETE ALL RECORDS\nEnter password:");
+    if(password===null) return;
+    const storedPass=localStorage.getItem("appPass")||"1234";
+    if(password===storedPass||password==="NIRAJ KUMAR"){
+        storage=[]; if(editIndex!==null) cancelEditMode(); persist();
+        document.getElementById('serial').value="";
+        if(!lockState.date) document.getElementById('date').value=new Date().toISOString().split('T')[0];
+        clearDiametersOnly(); showToast("All records cleared");
+    } else { alert("❌ Incorrect password."); }
+}
+
+function extractSerialParts(serial){
+    const s=String(serial||"").trim(); if(!s) return null;
+    const m=s.match(/^([A-Za-z\-_]*)(\d+)([A-Za-z\-_]*)$/); if(!m) return null;
+    return {prefix:m[1],num:parseInt(m[2],10),numLength:m[2].length,suffix:m[3],raw:s};
+}
+function findMissingSerials(records){
+    if(!records||records.length===0) return [];
+    const groups={};
+    records.forEach(r=>{
+        const p=extractSerialParts(r.serial); if(!p) return;
+        const key=p.prefix+"||"+p.suffix;
+        if(!groups[key]) groups[key]={prefix:p.prefix,suffix:p.suffix,numLength:p.numLength,nums:[]};
+        groups[key].nums.push(p.num);
+        if(p.numLength>groups[key].numLength) groups[key].numLength=p.numLength;
+    });
+    const missing=[];
+    Object.values(groups).forEach(g=>{
+        const sorted=[...new Set(g.nums)].sort((a,b)=>a-b); if(sorted.length<2) return;
+        const min=sorted[0], max=sorted[sorted.length-1], present=new Set(sorted);
+        for(let n=min+1;n<max;n++){ if(!present.has(n)) missing.push(g.prefix+String(n).padStart(g.numLength,'0')+g.suffix); }
+    });
+    return missing;
+}
+function syncToGoogleSheet(){
+    if(storage.length===0){ alert("📭 No data to sync!"); return; }
+    const missing=findMissingSerials(storage);
+    let html=`<div class="summary-box"><div style="text-align:center;"><span class="count-big">${storage.length}</span><div style="color:#94a3b8;font-size:0.85rem;">Total saved records</div></div></div>`;
+    if(missing.length>0){ html+=`<div class="missing-box"><div style="font-weight:bold;margin-bottom:6px;">⚠️ ${missing.length} Missing Serial(s)</div><div class="missing-list">${missing.join(", ")}</div></div>`; }
+    else { html+=`<div class="ok-box">✅ All serials are continuous.</div>`; }
+    document.getElementById('syncSummaryContent').innerHTML=html;
+    const pBtn=document.getElementById('syncProceedBtn'); const nBtn=pBtn.cloneNode(true); pBtn.parentNode.replaceChild(nBtn,pBtn);
+    nBtn.onclick=()=>proceedWithSync();
+    document.getElementById('syncSummaryModal').style.display='block';
+}
+async function proceedWithSync(){
+    closeSyncSummary();
+    if(!confirm("⚠️ Continue to sync?")) return;
+    const password=prompt("🔐 Enter password:"); if(password===null) return;
+    const storedPass=localStorage.getItem("appPass")||"1234";
+    if(password!==storedPass&&password!=="NIRAJ KUMAR"){ alert("❌ Incorrect password."); return; }
+    const btn=document.getElementById('syncBtn'), orig=btn.innerHTML; btn.innerHTML="⏳ SYNCING...";
+    try { await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(storage)}); alert("✅ Sync request sent!"); }
+    catch(e){ alert("❌ Sync error: "+e.message); }
+    btn.innerHTML=orig;
+}
+function closeSyncSummary(){ document.getElementById('syncSummaryModal').style.display='none'; }
+
+function sortSerialGrouped(a,b){
+    const extract=(str)=>{ const m=str.match(/^([A-Za-z]+)(\d+)([A-Za-z]*)$/); if(!m) return {prefix:str,num:0,suffix:''}; return {prefix:m[1],num:parseInt(m[2],10),suffix:m[3]||''}; };
+    const aP=extract(a.serial), bP=extract(b.serial);
+    if(aP.prefix!==bP.prefix) return aP.prefix.localeCompare(bP.prefix);
+    if(aP.suffix===''&&bP.suffix!=='') return -1;
+    if(aP.suffix!==''&&bP.suffix==='') return 1;
+    if(aP.num!==bP.num) return aP.num-bP.num;
+    return aP.suffix.localeCompare(bP.suffix);
+}
+function persist(){ storage.sort(sortSerialGrouped); localStorage.setItem("hardness_records",JSON.stringify(storage)); renderTable(); }
+function renderTable(){
+    let tbody=document.getElementById("tableBody"); if(!tbody) return;
+    tbody.innerHTML=storage.map((item,idx)=>`
+        <tr>
+            <td>${escapeHtml(item.serial)}</td><td>${escapeHtml(item.date)}</td>
+            <td>${escapeHtml(item.load)}</td><td>${escapeHtml(item.ball)}</td>
+            <td>${escapeHtml(item.d1)}</td><td>${escapeHtml(item.h1)}</td>
+            <td>${escapeHtml(item.d2)}</td><td>${escapeHtml(item.h2)}</td>
+            <td>${escapeHtml(item.d3)}</td><td>${escapeHtml(item.h3)}</td>
+            <td style="color:#22c55e;font-weight:bold">${escapeHtml(item.avg)}</td>
+            <td style="display:flex;gap:8px;justify-content:center;">
+                <button onclick="startEdit(${idx})" style="background:#3b82f6;border-radius:20px;padding:5px 12px;color:white;">✏️ Edit</button>
+                <button onclick="deleteItem(${idx})" style="background:#ef4444;border-radius:20px;padding:5px 12px;color:white;">🗑️</button>
+            </td>
+        </tr>
+    `).join("");
+}
+function escapeHtml(str){ return String(str||"").replace(/[&<>]/g,function(m){if(m==='&')return'&amp;';if(m==='<')return'&lt;';if(m==='>')return'&gt;';return m;}); }
+
+function copySelectedFields(){
+    if(storage.length===0){ showToast("📭 No data!"); return; }
+    const checkboxes=document.querySelectorAll('#copyFieldsList .copy-field');
+    let selected=[]; checkboxes.forEach(cb=>{ if(cb.checked) selected.push(cb.value); });
+    if(selected.length===0){ showToast("❌ No field selected"); return; }
+    const keyMap={serial:'serial',date:'date',load:'load',ball:'ball',d1:'d1',hb1:'h1',d2:'d2',hb2:'h2',d3:'d3',hb3:'h3',avg:'avg'};
+    const labelMap={serial:'Serial',date:'Date',load:'Load',ball:'Ball',d1:'D1',hb1:'HB1',d2:'D2',hb2:'HB2',d3:'D3',hb3:'HB3',avg:'AVG HB'};
+    const dataLines=storage.map(record=>selected.map(f=>{ const key=keyMap[f]; return String(record[key]===undefined||record[key]===null?"":record[key]); }).join("\t"));
+    const includeHeader=document.getElementById("copyHeaderCheckbox").checked;
+    let copyText="";
+    if(includeHeader){ const headerLine=selected.map(f=>labelMap[f]||f).join("\t"); copyText=headerLine+"\n"+dataLines.join("\n"); }
+    else { copyText=dataLines.join("\n"); }
+    navigator.clipboard.writeText(copyText).then(()=>{ showToast(`📋 Copied ${storage.length} record(s)`); closeCopyModal(); }).catch(()=>alert("Copy failed."));
+}
+
+function showDataOnly(){
+    if(editIndex!==null) cancelEditMode();
+    document.getElementById('mainHeader').style.display='none';
+    document.getElementById('inputGrids').style.display='none';
+    document.getElementById('buttonRow').style.display='none';
+    document.getElementById('settingsBtn').style.display='none';
+    document.getElementById('dataTable').style.display='table';
+    document.getElementById('historyControls').style.display='flex';
+}
+function showUIOnly(){
+    document.getElementById('mainHeader').style.display='block';
+    document.getElementById('inputGrids').style.display='block';
+    document.getElementById('buttonRow').style.display='flex';
+    document.getElementById('settingsBtn').style.display='block';
+    document.getElementById('dataTable').style.display='none';
+    document.getElementById('historyControls').style.display='none';
+}
+function openCopyModal(){ document.getElementById('copyModal').style.display='block'; }
+function closeCopyModal(){ document.getElementById('copyModal').style.display='none'; }
+function showToast(msg){
+    let toast=document.getElementById('toastMsg'); toast.innerText=msg; toast.style.display='block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer=setTimeout(()=>toast.style.display='none',2200);
+}
+
+/* ======================== VOICE ENGINE ======================== */
+let recognition = null;
+let isListening = false;
+let restartTimer = null;
+let lastHeard = "";
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceSupported = !!SpeechRecognition;
+const micBtn = document.getElementById('miniMicBtn');
+const popup = document.getElementById('voicePopup');
+
+function showPopup(html, cls){
+    popup.innerHTML = html;
+    popup.className = 'show';
+    clearTimeout(window._popupTimer);
+    window._popupTimer = setTimeout(()=>{ popup.className=''; }, 2800);
+}
+
+function toggleVoice(){
+    if(!voiceSupported){ alert("❌ Voice not supported.\nUse Chrome or Edge."); return; }
+    if(isListening) stopVoice();
+    else startVoice();
+}
+
+function startVoice(){
+    if(!voiceSupported) return;
+    isListening = true;
+    micBtn.classList.add('listening');
+    showPopup('🎤 <span class="heard">Sun raha hoon...</span>', '');
+    setTimeout(()=>{ focusField('serial'); }, 300);
+    startRecog();
+}
+
+function stopVoice(){
+    isListening = false;
+    micBtn.classList.remove('listening');
+    if(restartTimer){ clearTimeout(restartTimer); restartTimer=null; }
+    if(recognition){ try{ recognition.abort(); }catch(e){} recognition=null; }
+    showPopup('🛑 <span class="error">Voice OFF</span>', '');
+}
+
+function startRecog(){
+    if(!isListening) return;
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-IN';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.continuous = false;
+
+    rec.onresult = (event) => {
+        let final = '', interim = '';
+        for(let i=event.resultIndex; i<event.results.length; i++){
+            const r = event.results[i];
+            if(r.isFinal) final += r[0].transcript + ' ';
+            else interim += r[0].transcript;
+        }
+        if(interim){ showPopup('👂 <span class="heard">' + interim + '</span>', ''); }
+        if(final.trim()){
+            lastHeard = final.trim();
+            showPopup('✅ <span class="heard">' + lastHeard + '</span>', '');
+            setTimeout(()=>processCommand(lastHeard), 120);
+        }
+    };
+
+    rec.onerror = (event) => {
+        if(event.error === 'no-speech'){ return; }
+        if(event.error === 'aborted'){ return; }
+        if(event.error === 'not-allowed'){ alert("❌ Mic permission denied."); stopVoice(); return; }
+        showPopup('⚠️ <span class="error">' + event.error + '</span>', '');
+    };
+
+    rec.onend = () => {
+        recognition = null;
+        if(isListening){
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(()=>{ if(isListening) startRecog(); }, 100);
+        }
+    };
+
+    recognition = rec;
+    try{ rec.start(); }catch(e){ console.warn(e); }
+}
+
+/* ======================== COMMAND PROCESSOR (AUTO-FLOW) ======================== */
+let lastCmdTime = 0;
+let lastCmdText = "";
+
+function fuzzyMatch(text, patterns){
+    for(const p of patterns){
+        if(text.includes(p)) return true;
+        if(p.length >= 4){
+            for(let i = 0; i <= text.length - p.length; i++){
+                const chunk = text.substring(i, i + p.length);
+                if(levenshtein(chunk, p) <= 1) return true;
+            }
+        }
+    }
+    return false;
+}
+function levenshtein(a, b){
+    if(a.length === 0) return b.length;
+    if(b.length === 0) return a.length;
+    const matrix = [];
+    for(let i = 0; i <= b.length; i++) matrix[i] = [i];
+    for(let j = 0; j <= a.length; j++) matrix[0][j] = j;
+    for(let i = 1; i <= b.length; i++){
+        for(let j = 1; j <= a.length; j++){
+            if(b.charAt(i-1) === a.charAt(j-1)) matrix[i][j] = matrix[i-1][j-1];
+            else matrix[i][j] = Math.min(matrix[i-1][j-1]+1, matrix[i][j-1]+1, matrix[i-1][j]+1);
+        }
+    }
+    return matrix[b.length][a.length];
+}
+
+function processCommand(rawText){
+    let t = String(rawText||"").toLowerCase().trim();
+    if(!t) return;
+    t = t.replace(/[.,!?;:]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const now = Date.now();
+    if(t === lastCmdText && now - lastCmdTime < 1200) return;
+    lastCmdTime = now;
+    lastCmdText = t;
+
+    console.log("Processing command:", t);
+
+    // STOP
+    if(fuzzyMatch(t, ['stop','band karo','band kar','ruko','voice off','mic off','band'])){
+        stopVoice(); return;
+    }
+
+    // SAVE
+    const saveWords = ['save','save karo','save kar','save kar do','save kardo','record save','save record',
+        'sev','sav','seiv','seif','safe','sabe','sab','submit','done','ho gaya','hogaya','theek hai','theek',
+        'ok','okay','confirm','confirm karo','store','store karo','likh lo','likh','add karo','add kar',
+        'entry karo','entry kar','save it','save all','save data','save entry'];
+    if(fuzzyMatch(t, saveWords)){
+        handleSaveOrUpdate();
+        showPopup('💾 <span class="success">SAVED!</span>', '');
+        setTimeout(()=>{ focusField('serial'); }, 300);
+        return;
+    }
+
+    // CLEAR
+    if(fuzzyMatch(t, ['clear','clear karo','delete','delete karo','saaf karo','saaf','hatao','hata do','remove','reset'])){
+        if(!lockState.d1) document.getElementById('d1').value='';
+        if(!lockState.d2) document.getElementById('d2').value='';
+        if(!lockState.d3) document.getElementById('d3').value='';
+        recalcAllFields();
+        showPopup('🧹 <span class="success">CLEARED</span>', '');
+        setTimeout(()=>{ focusField('serial'); }, 300);
+        return;
+    }
+
+    // SERIAL → auto D1
+    let m = t.match(/\b(serial|sr|s\s*r|sarial|sirial|sereial|serial number|serial no|serial nmbr|sr no)\s*(number|no|numbar|nmbr|nbr)?\s*(.+)$/);
+    if(m){
+        const val = parseSerialVoice(m[3]);
+        if(val){
+            const el = document.getElementById('serial');
+            el.value = val;
+            el.dispatchEvent(new Event('input', {bubbles:true}));
+            showPopup('🏷️ Serial: <span class="heard">' + val + '</span> → D1', '');
+            setTimeout(()=>{ focusField('d1'); }, 250);
+        } else {
+            showPopup('⚠️ Serial samajh nahi aaya — dobara bolein', '');
+        }
+        return;
+    }
+
+    // D1 → auto D2 (flexible)
+    m = t.match(/\b(d\s*one|d\s*1|d1|d\s*first|first\s*d|d\s*ek|d\s*pehla|pehla\s*d|d\s*no\s*1|d\s*number\s*1)\s*(.+)$/);
+    if(m){ const v = parseVoiceNumber(m[2]); if(v!==null){ setFieldVoiceFlow('d1', v, 'd2'); return; } }
+
+    // D2 → auto D3
+    m = t.match(/\b(d\s*two|d\s*2|d2|d\s*second|second\s*d|d\s*do|d\s*dusra|dusra\s*d|d\s*no\s*2|d\s*number\s*2)\s*(.+)$/);
+    if(m){ const v = parseVoiceNumber(m[2]); if(v!==null){ setFieldVoiceFlow('d2', v, 'd3'); return; } }
+
+    // D3 → AUTO SAVE + Serial
+    m = t.match(/\b(d\s*three|d\s*3|d3|d\s*third|third\s*d|d\s*teen|d\s*teesra|teesra\s*d|d\s*no\s*3|d\s*number\s*3)\s*(.+)$/);
+    if(m){ const v = parseVoiceNumber(m[2]); if(v!==null){ setFieldVoiceFlow('d3', v, 'AUTOSAVE'); return; } }
+
+    // FALLBACK: "d1.25" jaisa bina space ke suna ho
+    m = t.match(/\bd\s*1\s*[.:]?\s*(\d+(?:\.\d+)?)\s*$/);
+    if(m){ setFieldVoiceFlow('d1', m[1], 'd2'); return; }
+    m = t.match(/\bd\s*2\s*[.:]?\s*(\d+(?:\.\d+)?)\s*$/);
+    if(m){ setFieldVoiceFlow('d2', m[1], 'd3'); return; }
+    m = t.match(/\bd\s*3\s*[.:]?\s*(\d+(?:\.\d+)?)\s*$/);
+    if(m){ setFieldVoiceFlow('d3', m[1], 'AUTOSAVE'); return; }
+
+    // LOAD
+    m = t.match(/\b(load|load karo|load kgf|load value)\s*(.+)$/);
+    if(m){ const v = parseVoiceNumber(m[2]); if(v!==null){
+        if(!lockState.load){ document.getElementById('load').value = v; recalcAllFields(); showPopup('⚡ Load: <span class="heard">'+v+'</span>', ''); }
+        else showPopup('🔒 Load locked', '');
+        return; } }
+
+    // BALL
+    m = t.match(/\b(ball|ball dia|ball diameter|ball size)\s*(.+)$/);
+    if(m){ const v = parseVoiceNumber(m[2]); if(v!==null){
+        if(!lockState.ball){ document.getElementById('ball').value = v; recalcAllFields(); showPopup('🔘 Ball: <span class="heard">'+v+'</span>', ''); }
+        else showPopup('🔒 Ball locked', '');
+        return; } }
+
+    // Sirf number — focused field (manual override)
+    const active = document.activeElement;
+    if(active && active.tagName === 'INPUT' && ['serial','d1','d2','d3'].includes(active.id) && !active.disabled){
+        const num = parseVoiceNumber(t);
+        if(num !== null){
+            const fieldId = active.id;
+            if(fieldId === 'serial'){
+                active.value = parseSerialVoice(t) || num;
+                showPopup('🏷️ Serial: <span class="heard">' + active.value + '</span> → D1', '');
+                setTimeout(()=>{ focusField('d1'); }, 250);
+            } else if(fieldId === 'd1'){ setFieldVoiceFlow('d1', num, 'd2'); }
+            else if(fieldId === 'd2'){ setFieldVoiceFlow('d2', num, 'd3'); }
+            else if(fieldId === 'd3'){ setFieldVoiceFlow('d3', num, 'AUTOSAVE'); }
+            return;
+        }
+    }
+
+    showPopup('🤔 <span class="error">Samajh nahi aaya: "' + rawText + '"</span>', '');
+}
+
+/* ======================== FIELD SET + AUTO FLOW ======================== */
+function focusField(fieldId){
+    const el = document.getElementById(fieldId);
+    if(!el || el.disabled) return;
+    el.focus();
+    try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
+}
+
+function setFieldVoiceFlow(field, value, nextStep){
+    if(lockState[field]){
+        showPopup('🔒 ' + field.toUpperCase() + ' locked — skip', '');
+        advanceFlow(field);
+        return;
+    }
+    const el = document.getElementById(field);
+    if(!el) return;
+
+    let formattedValue = value;
+    if(typeof value === 'string' && value.includes('.')){
+        const num = parseFloat(value);
+        if(!isNaN(num)) formattedValue = num.toFixed(2);
+    }
+
+    el.value = formattedValue;
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+    recalcAllFields();
+
+    const hb = document.getElementById('h' + field.charAt(1) + '_val').innerText;
+    const fieldLabel = field.toUpperCase();
+
+    if(nextStep === 'AUTOSAVE'){
+        showPopup('📏 <span class="heard">' + fieldLabel + ': ' + formattedValue + '</span> → HB: ' + hb + ' → 💾 SAVED!', '');
+        setTimeout(()=>{
+            saveData();
+            focusField('serial');
+        }, 350);
+    } else {
+        if(lockState[nextStep]){
+            showPopup('📏 <span class="heard">' + fieldLabel + ': ' + formattedValue + '</span> → HB: ' + hb + ' → ' + nextStep.toUpperCase() + ' locked → skip', '');
+            setTimeout(()=>{ advanceFlow(nextStep); }, 250);
+        } else {
+            const nextLabel = nextStep.toUpperCase();
+            showPopup('📏 <span class="heard">' + fieldLabel + ': ' + formattedValue + '</span> → HB: ' + hb + ' → ' + nextLabel, '');
+            setTimeout(()=>{ focusField(nextStep); }, 250);
+        }
+    }
+}
+
+function advanceFlow(fromField){
+    const order = ['d1','d2','d3'];
+    const idx = order.indexOf(fromField);
+    if(idx === -1) return;
+    for(let i = idx + 1; i < order.length; i++){
+        const f = order[i];
+        if(!lockState[f]){
+            setTimeout(()=>{ focusField(f); }, 250);
+            return;
+        }
+    }
+    showPopup('🔒 Baaki fields locked — 💾 auto-saving...', '');
+    setTimeout(()=>{
+        saveData();
+        focusField('serial');
+    }, 350);
+}
+
+/* ======================== NUMBER PARSERS ======================== */
+const WORD_NUM = {
+    zero:0, oh:0, o:0, one:1, won:1, two:2, to:2, too:2, three:3, tree:3, four:4, for:4,
+    five:5, fiv:5, six:6, sex:6, seven:7, sev:7, eight:8, ate:8, nine:9, nin:9, ten:10,
+    eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17,
+    eighteen:18, nineteen:19, twenty:20, thirty:30, forty:40, fifty:50, sixty:60,
+    seventy:70, eighty:80, ninety:90, hundred:100, thousand:1000,
+    ek:1, eak:1, ik:1, do:2, doo:2, teen:3, tin:3, char:4, chaar:4, panch:5, paanch:5,
+    chhah:6, chah:6, che:6, chhe:6, saat:7, sat:7, aath:8, ath:8, nau:9, no:9,
+    das:10, dus:10, gyarah:11, barah:12, terah:13, chaudah:14, pandrah:15, solah:16,
+    satrah:17, atharah:18, unnis:19, bees:20, tees:30, chalees:40, pachas:50,
+    saath:60, sattar:70, assi:80, nabbe:90, sau:100, hazar:1000
+};
+
+function parseSerialVoice(text){
+    let t = String(text||"").toLowerCase().trim();
+    t = t.replace(/\b(number|no|numbar|nmbr|nbr|hai|is|the|please|set|karo|kar)\b/g, ' ');
+    t = t.replace(/\b[a-z]+\b/g, (w) => {
+        if(WORD_NUM[w] !== undefined) return String(WORD_NUM[w]);
+        return w;
+    });
+    t = t.replace(/[^a-z0-9]/gi, '').toUpperCase();
+    return t || null;
+}
+
+function parseVoiceNumber(text){
+    let t = String(text||"").toLowerCase().trim();
+    if(!t) return null;
+
+    // Step 1: Fillers remove
+    t = t.replace(/\b(hai|is|the|please|set|karo|kar|value|number|ka|ki|ke|mm|millimeter|millimetre|about|approx|around|done|ok)\b/g, ' ');
+    t = t.replace(/\s+/g, ' ').trim();
+
+    // Step 2: Direct decimal number
+    const directDecimal = t.match(/\d+\.\d+/);
+    if(directDecimal) return directDecimal[0];
+
+    // Step 3: Point variations
+    t = t.replace(/\b(point|poynt|piont|poyent|poyint|point to|point too|dot|decimal|dashamlav|dusamlav)\b/g, '.');
+    t = t.replace(/\.+/g, '.');
+    t = t.replace(/\s+/g, ' ').trim();
+
+    // Step 4: Decimal parsing
+    if(t.includes('.')){
+        const parts = t.split('.');
+        if(parts.length >= 2){
+            const intNum = wordsToNumImproved(parts[0].trim());
+            let decRaw = parts.slice(1).join(' ').trim();
+            let decStr = '';
+            const decWords = decRaw.split(/\s+/).filter(w => w);
+            for(let w of decWords){
+                if(WORD_NUM[w] !== undefined) decStr += String(WORD_NUM[w]);
+                else if(/^\d+$/.test(w)) decStr += w;
+                else {
+                    const combined = wordsToNumImproved(w);
+                    if(combined !== null) decStr += String(combined);
+                }
+            }
+            decStr = decStr.replace(/[^0-9]/g, '');
+            if(intNum !== null && decStr.length > 0) return intNum + '.' + decStr;
+            if(intNum !== null) return String(intNum);
+        }
+    }
+
+    // Step 5: All numbers — decimal prefer
+    const allNums = t.match(/\d+(\.\d+)?/g);
+    if(allNums && allNums.length > 0){
+        const decimalNums = allNums.filter(n => n.includes('.'));
+        if(decimalNums.length > 0) return decimalNums[decimalNums.length - 1];
+        return allNums[allNums.length - 1];
+    }
+
+    // Step 6: Words to whole number
+    const result = wordsToNumImproved(t);
+    if(result !== null) return String(result);
+    return null;
+}
+
+function wordsToNumImproved(text){
+    let t = String(text||"").trim();
+    if(!t) return null;
+    if(/^\d+$/.test(t)) return parseInt(t, 10);
+    const tokens = t.split(/\s+/).filter(x => x);
+    let total = 0, current = 0, found = false;
+    for(let token of tokens){
+        if(/^\d+$/.test(token)){ current += parseInt(token, 10); found = true; continue; }
+        if(/^\d+\.\d+$/.test(token)) return parseFloat(token);
+        const val = WORD_NUM[token];
+        if(val !== undefined){
+            found = true;
+            if(val === 100){ current = (current || 1) * 100; }
+            else if(val === 1000){ total += (current || 1) * 1000; current = 0; }
+            else { current += val; }
+        }
+    }
+    return found ? total + current : null;
+}
+
+/* ======================== INIT ======================== */
+function initApp(){
+    loadLockState(); applyAllLocks(); loadAutoIncrement(); applyAutoIncrementUI();
+    if(!lockState.date) document.getElementById("date").value = new Date().toISOString().split('T')[0];
+    document.getElementById("serial").value = "";
+    if(!lockState.d1) document.getElementById('d1').value = "";
+    if(!lockState.d2) document.getElementById('d2').value = "";
+    if(!lockState.d3) document.getElementById('d3').value = "";
+    ['load','ball','d1','d2','d3'].forEach(id=>{ document.getElementById(id).oninput = recalcAllFields; });
+    document.getElementById('confirmCopyBtn').onclick = copySelectedFields;
+    setupEnterNavigation();
+    persist();
+    recalcAllFields();
+    editIndex = null;
+    removeEditCardBorder();
+    if(!voiceSupported){
+        micBtn.disabled = true;
+        micBtn.title = "Voice not supported — use Chrome/Edge";
+    }
+}
+
+window.checkLogin=checkLogin; window.openSettings=openSettings; window.closeSettings=closeSettings;
+window.saveNewPass=saveNewPass; window.handleSaveOrUpdate=handleSaveOrUpdate;
+window.showDataOnly=showDataOnly; window.showUIOnly=showUIOnly;
+window.openCopyModal=openCopyModal; window.closeCopyModal=closeCopyModal;
+window.syncToGoogleSheet=syncToGoogleSheet; window.proceedWithSync=proceedWithSync;
+window.closeSyncSummary=closeSyncSummary; window.clearAllData=clearAllData;
+window.deleteItem=deleteItem; window.startEdit=startEdit; window.cancelEditMode=cancelEditMode;
+window.recalcAllFields=recalcAllFields; window.copySelectedFields=copySelectedFields;
+window.toggleLock=toggleLock; window.confirmUnlock=confirmUnlock; window.closeUnlockPanel=closeUnlockPanel;
+window.toggleAutoIncrement=toggleAutoIncrement; window.toggleVoice=toggleVoice;
+</script>
+</body>
+</html>
