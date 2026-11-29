@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Brinell Hardness Pro | Full + Voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* --- LOGIN OVERLAY --- */
+#loginOverlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+    z-index: 10000; display: flex; justify-content: center; align-items: center;
+    backdrop-filter: blur(2px); padding: 20px;
+}
+.login-box {
+    background: rgba(15, 23, 42, 0.98); padding: 60px 50px; border-radius: 30px;
+    border: 2px solid #38bdf8; box-shadow: 0 0 50px rgba(56, 189, 248, 0.4);
+    text-align: center; width: 400px; max-width: 100%;
+}
+.login-box h2 { font-family: 'Orbitron', sans-serif; color: #38bdf8; margin-bottom: 30px; letter-spacing: 3px; font-size: 1.4rem; }
+.login-box input { width: 100%; padding: 15px; margin-bottom: 20px; background: #000; border: 1px solid #334155; color: #fff; border-radius: 12px; text-align: center; font-size: 1.1rem; outline: none; font-family: 'JetBrains Mono', monospace; }
+.login-box button { width: 100%; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #000; padding: 16px; border-radius: 12px; font-weight: bold; cursor: pointer; border: none; font-family: 'Orbitron', sans-serif; font-size: 1rem; transition: 0.3s; }
+.login-box button:hover { background: #fff; box-shadow: 0 0 20px #38bdf8; transform: translateY(-2px); }
+#errorMsg { color: #ff4444; margin-top: 15px; display: none; }
+
+/* --- MAIN --- */
+:root { --bg: #020617; --card-bg: rgba(15, 23, 42, 0.85); --accent: #38bdf8; --success: #22c55e; --text: #f1f5f9; --glass-border: rgba(255, 255, 255, 0.1); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { min-height: 100vh; background: #020617; color: var(--text); font-family: 'Rajdhani', sans-serif; display: flex; justify-content: center; align-items: flex-start; padding: 30px 20px; }
+.dashboard { width: 100%; max-width: 1300px; background: var(--card-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 40px; padding: 40px 35px; box-shadow: 0 40px 100px rgba(0,0,0,0.8); position: relative; }
+header h1 { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; text-align: center; margin-bottom: 8px; background: linear-gradient(to right, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 40px; }
+.input-card { background: rgba(30, 41, 59, 0.6); padding: 22px 18px; border-radius: 25px; border: 1px solid var(--glass-border); transition: all 0.2s; position: relative; }
+label { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-bottom: 12px; display: block; letter-spacing: 1px; }
+input { width: 100%; background: #000; border: 1px solid #334155; border-radius: 12px; color: #fff; font-size: 1.4rem; padding: 10px; font-family: 'JetBrains Mono', monospace; text-align: center; transition: border 0.2s; }
+input:disabled { background: #1e293b; color: #64748b; border-color: #475569; cursor: not-allowed; }
+.res-val { margin-top: 15px; background: rgba(34, 197, 94, 0.15); padding: 10px; border-radius: 10px; color: var(--success); font-weight: bold; text-align: center; font-size: 1.1rem; }
+.btn-row { display: flex; justify-content: center; gap: 20px; margin-top: 25px; flex-wrap: wrap; }
+button { padding: 14px 28px; border-radius: 40px; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: bold; transition: 0.25s; border: none; font-size: 0.9rem; }
+#saveBtn { background: var(--accent); color: #000; box-shadow: 0 4px 12px rgba(56,189,248,0.3);}
+#copyFlexBtn { background: #8b5cf6; color: white; }
+#clearAllBtn { background: #ef4444; color: #fff; }
+button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+.table-container { margin-top: 40px; overflow-x: auto; border-radius: 20px; background: rgba(0,0,0,0.5); max-height: 480px; border: 1px solid rgba(56,189,248,0.2); }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 820px; }
+th { background: rgba(56, 189, 248, 0.2); padding: 18px 12px; color: var(--accent); position: sticky; top: 0; backdrop-filter: blur(4px); font-weight: 700; white-space: nowrap; }
+td { padding: 14px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.95rem; }
+
+#settingsPanel, #copyModal, #unlockPanel, #syncSummaryModal {
+    display: none; position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); background: #0f172a;
+    padding: 35px; border-radius: 30px; border: 2px solid var(--accent);
+    z-index: 10001; width: 450px; max-width: 92%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+#syncSummaryModal { width: 500px; }
+#copyModal h3, #settingsPanel h2, #unlockPanel h3, #syncSummaryModal h3 { color: var(--accent); margin-bottom: 20px; font-family: 'Orbitron'; text-align: center; }
+.checkbox-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; max-height: 280px; overflow-y: auto; padding: 5px; }
+.checkbox-group label { display: flex; align-items: center; gap: 8px; color: white; font-family: monospace; font-size: 1rem; cursor: pointer; }
+.checkbox-group input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.modal-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 15px; }
+.modal-buttons button { padding: 10px 20px; font-size: 0.9rem; }
+
+/* Sync Summary content */
+#syncSummaryContent { color:#e2e8f0; font-size:0.92rem; line-height:1.6; max-height:320px; overflow-y:auto; text-align:left; }
+#syncSummaryContent .summary-box { background: rgba(56,189,248,0.1); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; border-left: 4px solid var(--accent); }
+#syncSummaryContent .missing-box { background: rgba(239,68,68,0.12); border-radius: 12px; padding: 12px 16px; border-left: 4px solid #ef4444; color: #fecaca; margin-bottom: 10px; }
+#syncSummaryContent .missing-list { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; margin-top: 6px; color: #fca5a5; word-break: break-word; }
+#syncSummaryContent .count-big { font-size: 2rem; font-weight: bold; color: var(--accent); font-family: 'Orbitron'; display: block; text-align: center; }
+#syncSummaryContent .ok-box { background: rgba(34,197,94,0.15); border-radius: 12px; padding: 12px 16px; border-left: 4px solid #22c55e; color: #86efac; }
+
+.history-controls { position: fixed; bottom: 30px; right: 30px; display: none; flex-direction: column; gap: 12px; z-index: 10003; }
+#syncBtn { background: #0284c7; color: white; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); }
+#backToUIBtn { background: var(--accent); color: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.history-controls button { padding: 12px 24px; border-radius: 50px; font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; }
+
+#toastMsg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--success); color: white; padding: 14px 32px; border-radius: 50px; font-weight: bold; display: none; z-index: 10002; max-width: 90%; text-align: center; }
+.footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(56,189,248,0.3); font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; color: #94a3b8; letter-spacing: 1px; }
+#settingsBtn { transition: transform 0.3s ease; }
+#settingsBtn:hover { transform: rotate(25deg); }
+.edit-card-border { border: 2px solid #fbbf24 !important; box-shadow: 0 0 8px #fbbf24; }
+
+/* LOCK ICON */
+.lock-icon {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; z-index: 10; transition: 0.2s;
+    border: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.lock-icon.locked { background: rgba(239, 68, 68, 0.25); color: #ef4444; }
+.lock-icon.unlocked { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+.lock-icon:hover { transform: scale(1.15); }
+.locked-card { background: rgba(30, 41, 59, 0.9) !important; border-color: #475569 !important; }
+.locked-card label { color: #64748b !important; }
+
+/* AUTO-INCREMENT TOGGLE (Serial) */
+.autoinc-toggle {
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; z-index: 10; transition: 0.2s;
+    border: 2px solid #475569; background: #0f172a;
+    user-select: none; -webkit-tap-highlight-color: transparent; font-weight: bold;
+}
+.autoinc-toggle.off { color: #64748b; border-color: #475569; }
+.autoinc-toggle.on { color: #22c55e; border-color: #22c55e; background: rgba(34, 197, 94, 0.15); box-shadow: 0 0 8px rgba(34,197,94,0.5); }
+.autoinc-toggle:hover { transform: scale(1.12); }
+.autoinc-toggle .arrow { display: block; line-height: 1; }
+.autoinc-toggle .tick { position: absolute; font-size: 9px; bottom: 1px; right: 2px; color: #22c55e; display: none; }
+.autoinc-toggle.on .tick { display: block; }
+
+/* VOICE INPUT BUTTON */
+.voice-btn {
+    position: absolute; top: 12px; right: 50px; width: 32px; height: 32px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; z-index: 10; transition: 0.2s;
+    border: 1px solid #475569; background: rgba(15, 23, 42, 0.9); color: #94a3b8;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.voice-btn:hover { transform: scale(1.12); color: #38bdf8; border-color: #38bdf8; }
+.voice-btn.listening { background: rgba(239, 68, 68, 0.3); border-color: #ef4444; color: #ef4444; animation: pulse-red 1s infinite; }
+.voice-btn.disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+@keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+    50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+}
+
+/* GLOBAL VOICE MODE BUTTON */
+#globalVoiceBtn.active {
+    background: rgba(239, 68, 68, 0.25) !important;
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+    animation: pulse-red 1s infinite;
+}
+
+/* MOBILE */
+@media (max-width: 1024px) {
+    .grid-container { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-container#gridRow2 { grid-template-columns: repeat(2, 1fr) !important; }
+}
+@media (max-width: 768px) {
+    body { padding: 12px 8px; }
+    .dashboard { padding: 22px 16px; border-radius: 22px; }
+    header h1 { font-size: 1.5rem; letter-spacing: 1px; }
+    .login-box { padding: 40px 24px; border-radius: 22px; }
+    .login-box h2 { font-size: 1.1rem; letter-spacing: 2px; }
+    .grid-container, .grid-container#gridRow2 { grid-template-columns: 1fr !important; gap: 14px; margin-bottom: 22px; }
+    .input-card { padding: 16px 14px; border-radius: 18px; }
+    label { font-size: 0.82rem; margin-bottom: 8px; }
+    input { font-size: 1.15rem; padding: 9px; }
+    .res-val { font-size: 0.95rem; padding: 8px; margin-top: 10px; }
+    .btn-row { gap: 10px; margin-top: 18px; }
+    .btn-row button { flex: 1 1 100%; width: 100%; padding: 13px 16px; font-size: 0.82rem; }
+    #settingsBtn { top: 12px; right: 12px; padding: 6px 12px; font-size: 0.72rem; }
+    .table-container { margin-top: 25px; max-height: 60vh; }
+    table { font-size: 0.75rem; min-width: 820px; }
+    th { padding: 12px 8px; font-size: 0.72rem; }
+    td { padding: 10px 6px; font-size: 0.8rem; }
+    td button { padding: 5px 8px !important; font-size: 0.72rem; }
+    .history-controls { bottom: 16px; right: 16px; gap: 10px; }
+    .history-controls button { padding: 11px 18px; font-size: 0.78rem; }
+    #settingsPanel, #copyModal, #unlockPanel, #syncSummaryModal { padding: 24px 18px; border-radius: 22px; }
+    .checkbox-group { grid-template-columns: 1fr; gap: 10px; }
+    .modal-buttons { flex-direction: column; }
+    .modal-buttons button { width: 100%; }
+    #toastMsg { padding: 12px 20px; font-size: 0.85rem; bottom: 18px; }
+    .footer { margin-top: 25px; font-size: 0.78rem; }
+    .lock-icon { width: 28px; height: 28px; font-size: 14px; top: 10px; right: 10px; }
+    .autoinc-toggle { width: 30px; height: 30px; font-size: 13px; top: 10px; right: 10px; }
+    .voice-btn { width: 28px; height: 28px; font-size: 13px; top: 10px; right: 44px; }
+}
+@media (max-width: 420px) {
+    header h1 { font-size: 1.25rem; }
+    .login-box { padding: 30px 18px; }
+    .login-box input { padding: 12px; font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2>🔒 SYSTEM ACCESS</h2>
+        <input type="text" id="userInput" placeholder="Admin ID" autocomplete="off">
+        <input type="password" id="passInput" placeholder="Password" autocomplete="off">
+        <button onclick="checkLogin()">UNLOCK SYSTEM</button>
+        <p id="errorMsg" style="color: #ff4444; margin-top: 15px; display: none;">Invalid Credentials!</p>
+    </div>
+</div>
+
+<div id="settingsPanel">
+    <h2>⚙️ UPDATE CREDENTIALS</h2>
+    <input type="text" id="newID" placeholder="New Username" style="margin-bottom:15px; width:100%; padding:12px;">
+    <input type="password" id="newPass" placeholder="New Password" style="margin-bottom:20px; width:100%; padding:12px;">
+    <div style="display:flex; gap:12px">
+        <button onclick="saveNewPass()" style="background:var(--success); color:white; flex:1;">💾 SAVE</button>
+        <button onclick="closeSettings()" style="background:#ef4444; color:white; flex:1;">CANCEL</button>
+    </div>
+</div>
+
+<div id="unlockPanel">
+    <h3>🔓 UNLOCK FIELD</h3>
+    <p id="unlockFieldName" style="text-align:center; color:#cbd5e1; font-size:0.9rem; margin-bottom:15px;"></p>
+    <input type="password" id="unlockPassInput" placeholder="Enter password" style="margin-bottom:20px; width:100%; padding:12px;">
+    <div style="display:flex; gap:12px">
+        <button onclick="confirmUnlock()" style="background:var(--success); color:white; flex:1;">🔓 UNLOCK</button>
+        <button onclick="closeUnlockPanel()" style="background:#475569; color:white; flex:1;">CANCEL</button>
+    </div>
+</div>
+
+<div id="copyModal">
+    <h3>📋 SELECT FIELDS TO COPY</h3>
+    <p style="text-align:center; color:#cbd5e1; font-size:0.82rem; margin-bottom:12px;">
+        Copies <b>all saved records</b> from history (exactly as stored).
+    </p>
+    <div class="checkbox-group" id="copyFieldsList">
+        <label><input type="checkbox" class="copy-field" value="serial" checked> Serial</label>
+        <label><input type="checkbox" class="copy-field" value="date" checked> Date</label>
+        <label><input type="checkbox" class="copy-field" value="load"> Load</label>
+        <label><input type="checkbox" class="copy-field" value="ball"> Ball</label>
+        <label><input type="checkbox" class="copy-field" value="d1" checked> D1</label>
+        <label><input type="checkbox" class="copy-field" value="hb1" checked> HB1</label>
+        <label><input type="checkbox" class="copy-field" value="d2" checked> D2</label>
+        <label><input type="checkbox" class="copy-field" value="hb2" checked> HB2</label>
+        <label><input type="checkbox" class="copy-field" value="d3" checked> D3</label>
+        <label><input type="checkbox" class="copy-field" value="hb3" checked> HB3</label>
+        <label><input type="checkbox" class="copy-field" value="avg" checked> AVG HB</label>
+    </div>
+    <div style="margin: 15px 0 5px; text-align:center;">
+        <label style="color:white; display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="copyHeaderCheckbox" style="width:18px; height:18px; margin:0;"> 📋 Include Header (Field Names)
+        </label>
+    </div>
+    <div class="modal-buttons">
+        <button id="confirmCopyBtn" style="background:var(--success);">📋 COPY</button>
+        <button onclick="closeCopyModal()" style="background:#475569;">CLOSE</button>
+    </div>
+</div>
+
+<div id="syncSummaryModal">
+    <h3>☁️ SYNC SUMMARY</h3>
+    <div id="syncSummaryContent"></div>
+    <div class="modal-buttons" style="margin-top:20px;">
+        <button id="syncProceedBtn" style="background:var(--success);">☁️ PROCEED SYNC</button>
+        <button onclick="closeSyncSummary()" style="background:#475569;">CANCEL</button>
+    </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+    <button id="settingsBtn" onclick="openSettings()" style="position:absolute; top:20px; right:25px; background:rgba(56,189,248,0.15); border:1px solid var(--accent); color:var(--accent); padding:8px 18px; border-radius:40px; cursor:pointer;">⚙️ CREDENTIALS</button>
+    
+    <header id="mainHeader">
+        <h1>BRINELL TESTER PRO</h1>
+        <p style="text-align:center; color:#64748b; letter-spacing:2px;">CLOUD SYNC + VOICE INPUT</p>
+    </header>
+
+    <!-- GLOBAL VOICE MODE TOGGLE -->
+    <div style="text-align:center; margin: 10px 0 20px;">
+        <button id="globalVoiceBtn" onclick="toggleGlobalVoice()" 
+            style="background:#1e293b; color:#94a3b8; border:2px solid #475569; 
+            padding:12px 28px; border-radius:40px; font-family:'Orbitron'; 
+            font-weight:bold; cursor:pointer; font-size:0.9rem; transition:0.25s;">
+            🎤 VOICE MODE: OFF
+        </button>
+        <p style="color:#64748b; font-size:0.75rem; margin-top:8px; letter-spacing:1px;">
+            Bolein: "serial five" · "d one point two five" · "d two point three" · "save" · "stop"
+        </p>
+    </div>
+
+    <div id="inputGrids">
+        <div class="grid-container" id="gridRow1">
+            <div class="input-card" id="card-serial">
+                <button class="voice-btn" id="voice-serial" onclick="startVoiceInput('serial')" title="Voice input">🎤</button>
+                <button class="autoinc-toggle off" id="autoinc-toggle" onclick="toggleAutoIncrement()" title="Auto increment ON/OFF">
+                    <span class="arrow">⬆️</span>
+                    <span class="tick">✓</span>
+                </button>
+                <label>🏷️ SERIAL No.</label>
+                <input type="text" id="serial" placeholder="SR-001">
+            </div>
+            <div class="input-card" id="card-date">
+                <button class="voice-btn" id="voice-date" onclick="startVoiceInput('date')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-date" onclick="toggleLock('date')" title="Lock/Unlock">🔓</button>
+                <label>📅 TEST DATE</label>
+                <input type="date" id="date">
+            </div>
+            <div class="input-card" id="card-load">
+                <button class="voice-btn" id="voice-load" onclick="startVoiceInput('load')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-load" onclick="toggleLock('load')" title="Lock/Unlock">🔓</button>
+                <label>⚡ LOAD (kgf)</label>
+                <input type="number" id="load" value="3000">
+            </div>
+            <div class="input-card" id="card-ball">
+                <button class="voice-btn" id="voice-ball" onclick="startVoiceInput('ball')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-ball" onclick="toggleLock('ball')" title="Lock/Unlock">🔓</button>
+                <label>🔘 BALL DIA (mm)</label>
+                <input type="number" id="ball" value="10">
+            </div>
+        </div>
+        <div class="grid-container" style="grid-template-columns: repeat(3, 1fr);" id="gridRow2">
+            <div class="input-card" id="card-d1">
+                <button class="voice-btn" id="voice-d1" onclick="startVoiceInput('d1')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-d1" onclick="toggleLock('d1')" title="Lock/Unlock">🔓</button>
+                <label>📏 D1 (mm)</label>
+                <input type="number" step="0.01" id="d1">
+                <div class="res-val">HB1: <span id="h1_val">0</span></div>
+            </div>
+            <div class="input-card" id="card-d2">
+                <button class="voice-btn" id="voice-d2" onclick="startVoiceInput('d2')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-d2" onclick="toggleLock('d2')" title="Lock/Unlock">🔓</button>
+                <label>📏 D2 (mm)</label>
+                <input type="number" step="0.01" id="d2">
+                <div class="res-val">HB2: <span id="h2_val">0</span></div>
+            </div>
+            <div class="input-card" id="card-d3">
+                <button class="voice-btn" id="voice-d3" onclick="startVoiceInput('d3')" title="Voice input">🎤</button>
+                <button class="lock-icon unlocked" id="lock-d3" onclick="toggleLock('d3')" title="Lock/Unlock">🔓</button>
+                <label>📏 D3 (mm)</label>
+                <input type="number" step="0.01" id="d3">
+                <div class="res-val">HB3: <span id="h3_val">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="buttonRow" class="btn-row">
+        <button id="saveBtn" onclick="handleSaveOrUpdate()">💾 SAVE RECORD</button>
+        <button onclick="showDataOnly()">📊 VIEW HISTORY</button>
+        <button onclick="openCopyModal()">📋 COPY FIELDS</button>
+        <button id="clearAllBtn" onclick="clearAllData()">🗑️ DELETE ALL</button>
+    </div>
+
+    <div class="table-container">
+        <table id="dataTable" style="display:none">
+            <thead>
+                <tr>
+                    <th>SERIAL</th><th>DATE</th><th>LOAD</th><th>BALL</th>
+                    <th>D1</th><th>HB1</th>
+                    <th>D2</th><th>HB2</th>
+                    <th>D3</th><th>HB3</th>
+                    <th>AVG HB</th><th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer">Developed by NIRAJ KUMAR</div>
+</div>
+
+<div id="toastMsg">✅ DATA SAVED!</div>
+<div class="history-controls" id="historyControls">
+    <button id="syncBtn" onclick="syncToGoogleSheet()">☁️ SYNC TO CLOUD</button>
+    <button id="backToUIBtn" onclick="showUIOnly()">◀ Back to UI</button>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMVnLeMroVTxssvTonMJWG1M5kLDZ7H-b3AeZJijFpEuGhHs-yVNv0GbMyA7X39SnP/exec";
+
+let storage = JSON.parse(localStorage.getItem("hardness_records")) || [];
+let editIndex = null;
+
+// ======================== LOCK STATE ========================
+const LOCK_FIELDS = ['date', 'load', 'ball', 'd1', 'd2', 'd3'];
+const LOCK_LABELS = {
+    date: 'Test Date', load: 'Load (kgf)', ball: 'Ball Dia (mm)',
+    d1: 'D1 (mm)', d2: 'D2 (mm)', d3: 'D3 (mm)'
+};
+let lockState = {};
+let pendingUnlockField = null;
+
+// ======================== AUTO-INCREMENT ========================
+let autoIncrement = false;
+
+function loadLockState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("fieldLocks")) || {};
+        LOCK_FIELDS.forEach(f => { lockState[f] = !!saved[f]; });
+    } catch {
+        LOCK_FIELDS.forEach(f => { lockState[f] = false; });
+    }
+}
+function saveLockState() { localStorage.setItem("fieldLocks", JSON.stringify(lockState)); }
+
+function loadAutoIncrement() {
+    try { autoIncrement = localStorage.getItem("autoIncrement") === "true"; }
+    catch { autoIncrement = false; }
+}
+function saveAutoIncrement() { localStorage.setItem("autoIncrement", autoIncrement ? "true" : "false"); }
+
+function applyAutoIncrementUI() {
+    const btn = document.getElementById('autoinc-toggle');
+    if (!btn) return;
+    if (autoIncrement) {
+        btn.classList.remove('off'); btn.classList.add('on');
+        btn.title = 'Auto increment ON';
+    } else {
+        btn.classList.remove('on'); btn.classList.add('off');
+        btn.title = 'Auto increment OFF';
+    }
+}
+function toggleAutoIncrement() {
+    autoIncrement = !autoIncrement;
+    saveAutoIncrement();
+    applyAutoIncrementUI();
+    showToast(autoIncrement ? '⬆️ Auto increment ON' : '⬆️ Auto increment OFF');
+}
+
+function parseSerial(str) {
+    const m = String(str || "").match(/^([A-Za-z\-_]*)(\d+)([A-Za-z\-_]*)$/);
+    if (!m) return null;
+    return { prefix: m[1], num: parseInt(m[2], 10), numLength: m[2].length, suffix: m[3] };
+}
+function buildSerial(prefix, num, numLength, suffix) {
+    return prefix + String(num).padStart(numLength, '0') + suffix;
+}
+function nextSerial(current) {
+    const p = parseSerial(current);
+    if (!p) return "";
+    return buildSerial(p.prefix, p.num + 1, p.numLength, p.suffix);
+}
+
+// ======================== LOCK HELPERS ========================
+function applyLockToField(field) {
+    const input = document.getElementById(field);
+    const btn = document.getElementById('lock-' + field);
+    const card = document.getElementById('card-' + field);
+    if (!input || !btn || !card) return;
+
+    if (lockState[field]) {
+        input.disabled = true; input.readOnly = true;
+        input.setAttribute('tabindex', '-1');
+        btn.innerHTML = '🔒';
+        btn.classList.remove('unlocked'); btn.classList.add('locked');
+        btn.title = 'Locked — click to unlock';
+        card.classList.add('locked-card');
+    } else {
+        input.disabled = false; input.readOnly = false;
+        input.removeAttribute('tabindex');
+        btn.innerHTML = '🔓';
+        btn.classList.remove('locked'); btn.classList.add('unlocked');
+        btn.title = 'Unlocked — click to lock';
+        card.classList.remove('locked-card');
+    }
+
+    if (typeof updateVoiceButtonState === 'function') updateVoiceButtonState();
+}
+function applyAllLocks() { LOCK_FIELDS.forEach(f => applyLockToField(f)); }
+
+function toggleLock(field) {
+    if (lockState[field]) {
+        pendingUnlockField = field;
+        document.getElementById('unlockFieldName').innerText = 'Field: ' + LOCK_LABELS[field];
+        document.getElementById('unlockPassInput').value = '';
+        document.getElementById('unlockPanel').style.display = 'block';
+        setTimeout(() => document.getElementById('unlockPassInput').focus(), 100);
+    } else {
+        lockState[field] = true;
+        saveLockState();
+        applyLockToField(field);
+        showToast('🔒 ' + LOCK_LABELS[field] + ' locked');
+    }
+}
+function confirmUnlock() {
+    if (!pendingUnlockField) return;
+    const pwd = document.getElementById('unlockPassInput').value;
+    const storedPass = localStorage.getItem("appPass") || "1234";
+    if (pwd === storedPass || pwd === "NIRAJ KUMAR") {
+        lockState[pendingUnlockField] = false;
+        saveLockState();
+        applyLockToField(pendingUnlockField);
+        showToast('🔓 ' + LOCK_LABELS[pendingUnlockField] + ' unlocked');
+        closeUnlockPanel();
+    } else {
+        alert('❌ Incorrect password. Field stays locked.');
+        document.getElementById('unlockPassInput').value = '';
+        document.getElementById('unlockPassInput').focus();
+    }
+}
+function closeUnlockPanel() {
+    document.getElementById('unlockPanel').style.display = 'none';
+    pendingUnlockField = null;
+    document.getElementById('unlockPassInput').value = '';
+}
+
+// ======================== ENTER NAVIGATION + AUTO-SAVE ========================
+function focusNextUnlockedField(fromField) {
+    const order = ['serial', 'd1', 'd2', 'd3'];
+    const fromIdx = order.indexOf(fromField);
+    if (fromIdx === -1) return null;
+    for (let i = fromIdx + 1; i < order.length; i++) {
+        const f = order[i];
+        if (f === 'serial') return document.getElementById('serial');
+        if (!lockState[f]) return document.getElementById(f);
+    }
+    return null;
+}
+function focusSerial() {
+    const el = document.getElementById('serial');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+function isLastUnlockedDiam(field) {
+    const order = ['d1', 'd2', 'd3'];
+    const idx = order.indexOf(field);
+    for (let i = idx + 1; i < order.length; i++) {
+        if (!lockState[order[i]]) return false;
+    }
+    return true;
+}
+function afterAutoSave() {
+    handleSaveOrUpdate();
+    setTimeout(() => { focusSerial(); }, 60);
+}
+function setupEnterNavigation() {
+    const fields = {
+        serial: document.getElementById('serial'),
+        d1: document.getElementById('d1'),
+        d2: document.getElementById('d2'),
+        d3: document.getElementById('d3')
+    };
+    fields.serial.addEventListener('keypress', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const next = focusNextUnlockedField('serial');
+        if (next) next.focus();
+        else handleSaveOrUpdate();
+    });
+    ['d1', 'd2', 'd3'].forEach(f => {
+        fields[f].addEventListener('keypress', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (lockState[f]) {
+                const next = focusNextUnlockedField(f);
+                if (next) next.focus();
+                else afterAutoSave();
+                return;
+            }
+            const hasNextUnlocked = !isLastUnlockedDiam(f);
+            if (hasNextUnlocked) {
+                const next = focusNextUnlockedField(f);
+                if (next) next.focus();
+            } else {
+                afterAutoSave();
+            }
+        });
+    });
+}
+
+// ======================== LOGIN ========================
+function checkLogin() {
+    const user = document.getElementById('userInput').value;
+    const pass = document.getElementById('passInput').value;
+    const storedID = localStorage.getItem("appID") || "admin";
+    const storedPass = localStorage.getItem("appPass") || "1234";
+    if ((user === "NIRAJ KUMAR" && pass === "NIRAJ KUMAR") || (user === storedID && pass === storedPass)) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        initApp();
+    } else {
+        document.getElementById('errorMsg').style.display = 'block';
+        setTimeout(()=> document.getElementById('errorMsg').style.display = 'none', 2000);
+    }
+}
+function openSettings() { document.getElementById('settingsPanel').style.display = 'block'; }
+function closeSettings() { document.getElementById('settingsPanel').style.display = 'none'; }
+function saveNewPass() {
+    let newID = document.getElementById('newID').value.trim();
+    let newPass = document.getElementById('newPass').value.trim();
+    if(newID && newPass) {
+        localStorage.setItem("appID", newID);
+        localStorage.setItem("appPass", newPass);
+        alert("Credentials updated! Restart session to apply.");
+        closeSettings();
+    } else { alert("Enter both fields"); }
+}
+
+// ======================== CALCULATIONS ========================
+// HB1/HB2/HB3 → ROUND OFF (integer)
+// AVG HB → ACTUAL AVERAGE (2 decimal)
+function calcHB(load, ballDia, indentDia) {
+    let P = parseFloat(load), D = parseFloat(ballDia), d = parseFloat(indentDia);
+    if (!P || !D || !d || d >= D) return 0;
+    return (2 * P) / (Math.PI * D * (D - Math.sqrt(D * D - d * d)));
+}
+function recalcAllFields() {
+    let load = document.getElementById("load").value, ball = document.getElementById("ball").value;
+    ['d1','d2','d3'].forEach((id, i) => {
+        let val = document.getElementById(id).value;
+        let hbVal = val ? Math.round(calcHB(load, ball, val)) : 0;
+        document.getElementById(`h${i+1}_val`).innerText = hbVal;
+    });
+}
+function getCurrentAvgHB() {
+    let hb1 = parseFloat(document.getElementById("h1_val").innerText);
+    let hb2 = parseFloat(document.getElementById("h2_val").innerText);
+    let hb3 = parseFloat(document.getElementById("h3_val").innerText);
+    let valid = [hb1, hb2, hb3].filter(v => v > 0);
+    return valid.length ? (valid.reduce((a,b)=>a+b,0)/valid.length).toFixed(2) : "0.00";
+}
+
+// ======================== EDIT BORDER ========================
+function addEditCardBorder() { document.querySelectorAll('.input-card').forEach(c => c.classList.add('edit-card-border')); }
+function removeEditCardBorder() { document.querySelectorAll('.input-card').forEach(c => c.classList.remove('edit-card-border')); }
+
+// ======================== EDIT MODE ========================
+function startEdit(index) {
+    const isHistoryVisible = document.getElementById('dataTable').style.display === 'table';
+    if (isHistoryVisible) showUIOnly();
+    const record = storage[index];
+    if(!record) return;
+    editIndex = index;
+    const setIfUnlocked = (id, val) => {
+        if (!lockState[id]) {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+        }
+    };
+    document.getElementById('serial').value = record.serial || "";
+    setIfUnlocked('date', record.date || "");
+    setIfUnlocked('load', record.load || "3000");
+    setIfUnlocked('ball', record.ball || "10");
+    setIfUnlocked('d1', record.d1 || "");
+    setIfUnlocked('d2', record.d2 || "");
+    setIfUnlocked('d3', record.d3 || "");
+    recalcAllFields();
+    document.getElementById('saveBtn').innerHTML = "🔄 UPDATE RECORD";
+    addEditCardBorder();
+    showToast("✏️ Editing record: " + record.serial);
+}
+function cancelEditMode() {
+    if(editIndex !== null) {
+        editIndex = null;
+        document.getElementById('saveBtn').innerHTML = "💾 SAVE RECORD";
+        removeEditCardBorder();
+        clearDiametersOnly();
+        recalcAllFields();
+        showToast("✏️ Edit cancelled");
+    }
+}
+function clearDiametersOnly() {
+    if (!lockState.d1) document.getElementById('d1').value = "";
+    if (!lockState.d2) document.getElementById('d2').value = "";
+    if (!lockState.d3) document.getElementById('d3').value = "";
+}
+function clearInputFieldsForNew() {
+    if (!lockState.date) document.getElementById('date').value = new Date().toISOString().split('T')[0];
+    if (!lockState.d1) document.getElementById('d1').value = "";
+    if (!lockState.d2) document.getElementById('d2').value = "";
+    if (!lockState.d3) document.getElementById('d3').value = "";
+    recalcAllFields();
+}
+
+// ======================== SAVE / UPDATE ========================
+function saveData() {
+    let serial = document.getElementById("serial").value.trim();
+    if(!serial) { showToast("⚠️ Serial number required!"); return; }
+    let loadVal = document.getElementById("load").value;
+    let ballVal = document.getElementById("ball").value;
+    let d1Val = document.getElementById("d1").value;
+    let d2Val = document.getElementById("d2").value;
+    let d3Val = document.getElementById("d3").value;
+    let hb1 = document.getElementById("h1_val").innerText;
+    let hb2 = document.getElementById("h2_val").innerText;
+    let hb3 = document.getElementById("h3_val").innerText;
+    let avgHB = getCurrentAvgHB();
+    const newRecord = { serial: serial, date: document.getElementById("date").value, load: loadVal, ball: ballVal, d1: d1Val, h1: hb1, d2: d2Val, h2: hb2, d3: d3Val, h3: hb3, avg: avgHB };
+
+    if(editIndex !== null) {
+        storage[editIndex] = newRecord;
+        showToast("✅ Record Updated!");
+        cancelEditMode();
+    } else {
+        storage.push(newRecord);
+        showToast("✅ New Record Saved!");
+        if (autoIncrement) {
+            const ns = nextSerial(serial);
+            document.getElementById('serial').value = ns;
+        }
+        clearInputFieldsForNew();
+        removeEditCardBorder();
+    }
+    persist();
+    if(editIndex === null) document.getElementById('saveBtn').innerHTML = "💾 SAVE RECORD";
+}
+function handleSaveOrUpdate() { saveData(); }
+function deleteItem(idx) {
+    if(confirm("Delete this record?")) {
+        if(editIndex === idx) cancelEditMode();
+        storage.splice(idx,1);
+        persist();
+        showToast("🗑️ Deleted");
+    }
+}
+function clearAllData() {
+    const password = prompt("⚠️ DELETE ALL RECORDS\nEnter password to confirm deletion:");
+    if (password === null) return;
+    const storedPass = localStorage.getItem("appPass") || "1234";
+    if (password === storedPass || password === "NIRAJ KUMAR") {
+        storage = [];
+        if(editIndex !== null) cancelEditMode();
+        persist();
+        document.getElementById('serial').value = "";
+        if (!lockState.date) document.getElementById('date').value = new Date().toISOString().split('T')[0];
+        clearDiametersOnly();
+        removeEditCardBorder();
+        showToast("All records cleared");
+    } else {
+        alert("❌ Incorrect password. Deletion cancelled.");
+    }
+}
+
+// ======================== SYNC SUMMARY + MISSING SERIALS ========================
+function extractSerialParts(serial) {
+    const s = String(serial || "").trim();
+    if (!s) return null;
+    const m = s.match(/^([A-Za-z\-_]*)(\d+)([A-Za-z\-_]*)$/);
+    if (!m) return null;
+    return { prefix: m[1], num: parseInt(m[2], 10), numLength: m[2].length, suffix: m[3], raw: s };
+}
+
+function findMissingSerials(records) {
+    if (!records || records.length === 0) return [];
+    const groups = {};
+    records.forEach(r => {
+        const p = extractSerialParts(r.serial);
+        if (!p) return;
+        const key = p.prefix + "||" + p.suffix;
+        if (!groups[key]) {
+            groups[key] = { prefix: p.prefix, suffix: p.suffix, numLength: p.numLength, nums: [] };
+        }
+        groups[key].nums.push(p.num);
+        if (p.numLength > groups[key].numLength) groups[key].numLength = p.numLength;
+    });
+    const missing = [];
+    Object.values(groups).forEach(g => {
+        const sorted = [...new Set(g.nums)].sort((a, b) => a - b);
+        if (sorted.length < 2) return;
+        const min = sorted[0], max = sorted[sorted.length - 1];
+        const present = new Set(sorted);
+        for (let n = min + 1; n < max; n++) {
+            if (!present.has(n)) {
+                missing.push(g.prefix + String(n).padStart(g.numLength, '0') + g.suffix);
+            }
+        }
+    });
+    return missing;
+}
+
+function syncToGoogleSheet() {
+    if (storage.length === 0) { alert("📭 No data to sync!"); return; }
+    const missing = findMissingSerials(storage);
+    let html = "";
+    html += `<div class="summary-box">
+        <div style="text-align:center;">
+            <span class="count-big">${storage.length}</span>
+            <div style="color:#94a3b8; font-size:0.85rem;">Total saved records</div>
+        </div>
+    </div>`;
+    if (missing.length > 0) {
+        html += `<div class="missing-box">
+            <div style="font-weight:bold; margin-bottom:6px;">⚠️ ${missing.length} Missing Serial(s) Detected</div>
+            <div style="font-size:0.82rem; color:#fca5a5;">Continuous nahi hain — sirf beech ke chhoote serials:</div>
+            <div class="missing-list">${missing.join(", ")}</div>
+        </div>`;
+    } else {
+        html += `<div class="ok-box">✅ All serials are continuous — koi missing serial nahi mila.</div>`;
+    }
+    document.getElementById('syncSummaryContent').innerHTML = html;
+    const proceedBtn = document.getElementById('syncProceedBtn');
+    const newBtn = proceedBtn.cloneNode(true);
+    proceedBtn.parentNode.replaceChild(newBtn, proceedBtn);
+    newBtn.onclick = () => proceedWithSync();
+    document.getElementById('syncSummaryModal').style.display = 'block';
+}
+
+async function proceedWithSync() {
+    closeSyncSummary();
+    const confirmSync = confirm("⚠️ Please check, you are going to sync. Continue?");
+    if (!confirmSync) return;
+    const password = prompt("🔐 SYNC VERIFICATION\nEnter password to continue:");
+    if (password === null) return;
+    const storedPass = localStorage.getItem("appPass") || "1234";
+    if (password !== storedPass && password !== "NIRAJ KUMAR") {
+        alert("❌ Incorrect password. Sync cancelled.");
+        return;
+    }
+    const btn = document.getElementById('syncBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = "⏳ SYNCING...";
+    try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST", mode: "no-cors",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(storage)
+        });
+        alert("✅ Sync request sent! (Check Google Sheet)");
+    } catch (e) {
+        alert("❌ Sync error: " + e.message);
+    }
+    btn.innerHTML = originalText;
+}
+function closeSyncSummary() { document.getElementById('syncSummaryModal').style.display = 'none'; }
+
+// ======================== SORT ========================
+function sortSerialGrouped(a, b) {
+    const extract = (str) => {
+        const match = str.match(/^([A-Za-z]+)(\d+)([A-Za-z]*)$/);
+        if (!match) return { prefix: str, num: 0, suffix: '' };
+        return { prefix: match[1], num: parseInt(match[2], 10), suffix: match[3] || '' };
+    };
+    const aParts = extract(a.serial);
+    const bParts = extract(b.serial);
+    if (aParts.prefix !== bParts.prefix) return aParts.prefix.localeCompare(bParts.prefix);
+    const aSuffix = aParts.suffix;
+    const bSuffix = bParts.suffix;
+    if (aSuffix === '' && bSuffix !== '') return -1;
+    if (aSuffix !== '' && bSuffix === '') return 1;
+    if (aParts.num !== bParts.num) return aParts.num - bParts.num;
+    return aSuffix.localeCompare(bSuffix);
+}
+function persist() {
+    storage.sort(sortSerialGrouped);
+    localStorage.setItem("hardness_records", JSON.stringify(storage));
+    renderTable();
+}
+function renderTable() {
+    let tbody = document.getElementById("tableBody");
+    if(!tbody) return;
+    tbody.innerHTML = storage.map((item, idx) => `
+        <tr>
+            <td>${escapeHtml(item.serial)}</td>
+            <td>${escapeHtml(item.date)}</td>
+            <td>${escapeHtml(item.load)}</td>
+            <td>${escapeHtml(item.ball)}</td>
+            <td>${escapeHtml(item.d1)}</td>
+            <td>${escapeHtml(item.h1)}</td>
+            <td>${escapeHtml(item.d2)}</td>
+            <td>${escapeHtml(item.h2)}</td>
+            <td>${escapeHtml(item.d3)}</td>
+            <td>${escapeHtml(item.h3)}</td>
+            <td style="color:#22c55e;font-weight:bold">${escapeHtml(item.avg)}</td>
+            <td style="display:flex; gap:8px; justify-content:center;">
+                <button onclick="startEdit(${idx})" style="background:#3b82f6; border-radius:20px; padding:5px 12px; color:white;">✏️ Edit</button>
+                <button onclick="deleteItem(${idx})" style="background:#ef4444; border-radius:20px; padding:5px 12px; color:white;">🗑️</button>
+              </td>
+        </tr>
+    `).join("");
+}
+function escapeHtml(str) { return String(str || "").replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+// ======================== COPY ========================
+function copySelectedFields() {
+    if (storage.length === 0) { showToast("📭 No saved data to copy!"); return; }
+    const checkboxes = document.querySelectorAll('#copyFieldsList .copy-field');
+    let selected = [];
+    checkboxes.forEach(cb => { if (cb.checked) selected.push(cb.value); });
+    if (selected.length === 0) { showToast("❌ No field selected"); return; }
+    const keyMap = { serial:'serial', date:'date', load:'load', ball:'ball',
+                     d1:'d1', hb1:'h1', d2:'d2', hb2:'h2', d3:'d3', hb3:'h3', avg:'avg' };
+    const labelMap = { serial:'Serial', date:'Date', load:'Load', ball:'Ball',
+                       d1:'D1', hb1:'HB1', d2:'D2', hb2:'HB2', d3:'D3', hb3:'HB3', avg:'AVG HB' };
+    const dataLines = storage.map(record => {
+        return selected.map(f => {
+            const key = keyMap[f];
+            return String(record[key] === undefined || record[key] === null ? "" : record[key]);
+        }).join("\t");
+    });
+    const includeHeader = document.getElementById("copyHeaderCheckbox").checked;
+    let copyText = "";
+    if (includeHeader) {
+        const headerLine = selected.map(f => labelMap[f] || f).join("\t");
+        copyText = headerLine + "\n" + dataLines.join("\n");
+    } else {
+        copyText = dataLines.join("\n");
+    }
+    navigator.clipboard.writeText(copyText)
+        .then(() => {
+            showToast(`📋 Copied ${storage.length} record(s) × ${selected.length} field(s)${includeHeader ? " + header" : ""}`);
+            closeCopyModal();
+        })
+        .catch(() => { alert("Copy failed. Your browser may block clipboard access."); });
+}
+
+// ======================== UI TOGGLE ========================
+function showDataOnly() {
+    if(editIndex !== null) cancelEditMode();
+    document.getElementById('mainHeader').style.display = 'none';
+    document.getElementById('inputGrids').style.display = 'none';
+    document.getElementById('buttonRow').style.display = 'none';
+    document.getElementById('settingsBtn').style.display = 'none';
+    document.getElementById('dataTable').style.display = 'table';
+    document.getElementById('historyControls').style.display = 'flex';
+}
+function showUIOnly() {
+    document.getElementById('mainHeader').style.display = 'block';
+    document.getElementById('inputGrids').style.display = 'block';
+    document.getElementById('buttonRow').style.display = 'flex';
+    document.getElementById('settingsBtn').style.display = 'block';
+    document.getElementById('dataTable').style.display = 'none';
+    document.getElementById('historyControls').style.display = 'none';
+}
+function openCopyModal() { document.getElementById('copyModal').style.display = 'block'; }
+function closeCopyModal() { document.getElementById('copyModal').style.display = 'none'; }
+function showToast(msg) {
+    let toast = document.getElementById('toastMsg');
+    toast.innerText = msg;
+    toast.style.display = 'block';
+    setTimeout(()=> toast.style.display = 'none', 2000);
+}
+
+// ======================== VOICE INPUT (PER-FIELD) ========================
+let currentRecognition = null;
+let currentVoiceField = null;
+
+function startVoiceInput(field) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("❌ Voice input is not supported in this browser.\nPlease use Chrome, Edge, or Android Chrome.");
+        return;
+    }
+    if (LOCK_FIELDS.includes(field) && lockState[field]) {
+        showToast("🔒 Field is locked. Unlock first to use voice input.");
+        return;
+    }
+    if (currentRecognition) {
+        try { currentRecognition.stop(); } catch(e) {}
+        resetVoiceButtons();
+        currentRecognition = null;
+    }
+    if (currentVoiceField === field) {
+        currentVoiceField = null;
+        return;
+    }
+
+    currentVoiceField = field;
+    const btn = document.getElementById('voice-' + field);
+    if (btn) btn.classList.add('listening');
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        console.log("Voice heard:", transcript);
+        const parsed = parseVoiceForField(field, transcript);
+        applyVoiceToField(field, parsed);
+        resetVoiceButtons();
+        currentRecognition = null;
+        currentVoiceField = null;
+    };
+
+    recognition.onerror = (event) => {
+        console.warn("Voice error:", event.error);
+        if (event.error === 'no-speech') showToast("🎤 Kuch suna nahi — dobara bolein");
+        else if (event.error === 'not-allowed') alert("❌ Microphone permission denied.\nBrowser settings mein allow karein.");
+        else showToast("⚠️ Voice error: " + event.error);
+        resetVoiceButtons();
+        currentRecognition = null;
+        currentVoiceField = null;
+    };
+
+    recognition.onend = () => {
+        resetVoiceButtons();
+        currentRecognition = null;
+        currentVoiceField = null;
+    };
+
+    currentRecognition = recognition;
+
+    try {
+        recognition.start();
+        showToast("🎤 Listening... bolein");
+    } catch (e) {
+        console.error(e);
+        showToast("⚠️ Could not start voice input");
+        resetVoiceButtons();
+        currentRecognition = null;
+        currentVoiceField = null;
+    }
+}
+
+function resetVoiceButtons() {
+    document.querySelectorAll('.voice-btn').forEach(b => b.classList.remove('listening'));
+}
+
+function applyVoiceToField(field, value) {
+    if (value === null || value === undefined || value === '') {
+        showToast("⚠️ Could not understand voice input");
+        return;
+    }
+    const el = document.getElementById(field);
+    if (!el) return;
+
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+
+    if (['d1','d2','d3','load','ball'].includes(field)) {
+        recalcAllFields();
+    }
+
+    showToast('🎤 ' + field.toUpperCase() + ' set: ' + value);
+
+    setTimeout(() => {
+        const next = focusNextUnlockedField(field);
+        if (next) {
+            next.focus();
+            if (next.setSelectionRange) {
+                try { next.setSelectionRange(next.value.length, next.value.length); } catch(e) {}
+            }
+        }
+    }, 300);
+}
+
+function parseVoiceForField(field, text) {
+    let t = String(text || "").toLowerCase().trim();
+    if (!t) return null;
+    t = t.replace(/\b(please|the|is|set|value|number|enter|input|for|to|it)\b/g, ' ');
+    t = t.replace(/\s+/g, ' ').trim();
+
+    if (field === 'serial') {
+        let serialText = t
+            .replace(/\bzero\b/g, '0').replace(/\bone\b/g, '1').replace(/\btwo\b/g, '2')
+            .replace(/\bthree\b/g, '3').replace(/\bfour\b/g, '4').replace(/\bfive\b/g, '5')
+            .replace(/\bsix\b/g, '6').replace(/\bseven\b/g, '7').replace(/\beight\b/g, '8')
+            .replace(/\bnine\b/g, '9').replace(/\bten\b/g, '10')
+            .replace(/\bhundred\b/g, '100').replace(/\bthousand\b/g, '1000')
+            .replace(/\s+/g, '')
+            .toUpperCase();
+        return serialText || null;
+    }
+
+    if (field === 'date') {
+        const months = {
+            january: '01', jan: '01', february: '02', feb: '02',
+            march: '03', mar: '03', april: '04', apr: '04',
+            may: '05', june: '06', jun: '06', july: '07', jul: '07',
+            august: '08', aug: '08', september: '09', sep: '09', sept: '09',
+            october: '10', oct: '10', november: '11', nov: '11',
+            december: '12', dec: '12'
+        };
+        let year = null, month = null, day = null;
+
+        const isoMatch = t.match(/(\d{4})[-\/ ](\d{1,2})[-\/ ](\d{1,2})/);
+        if (isoMatch) return isoMatch[1] + '-' + isoMatch[2].padStart(2,'0') + '-' + isoMatch[3].padStart(2,'0');
+
+        Object.keys(months).forEach(m => { if (t.includes(m)) month = months[m]; });
+
+        const dayMatch = t.match(/\b(\d{1,2})\b/g);
+        if (dayMatch) {
+            const nums = dayMatch.map(Number);
+            for (let n of nums) {
+                if (n >= 1 && n <= 31) { day = String(n).padStart(2, '0'); break; }
+            }
+        }
+        if (!day) {
+            const dayWords = ['one','two','three','four','five','six','seven','eight','nine','ten',
+                'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen',
+                'twenty','twenty one','twenty two','twenty three','twenty four','twenty five',
+                'twenty six','twenty seven','twenty eight','twenty nine','thirty','thirty one'];
+            for (let i = 0; i < dayWords.length; i++) {
+                if (t.includes(dayWords[i]) && i+1 <= 31) { day = String(i+1).padStart(2,'0'); break; }
+            }
+        }
+        const yearMatch = t.match(/\b(20\d{2}|19\d{2})\b/);
+        if (yearMatch) year = yearMatch[1];
+        if (!year) {
+            const y2 = t.match(/(twenty|nineteen|two thousand)\s+\w+(\s+\w+)?/);
+            if (y2) {
+                let yStr = '';
+                y2[0].split(/\s+/).forEach(p => {
+                    const n = wordToNumber(p);
+                    if (n !== null) yStr += String(n).padStart(2, '0');
+                });
+                if (yStr.length === 4) year = yStr;
+            }
+        }
+        if (year && month && day) return year + '-' + month + '-' + day;
+        return new Date().toISOString().split('T')[0];
+    }
+
+    return parseVoiceNumber(t);
+}
+
+function parseVoiceNumber(text) {
+    let t = String(text || "").toLowerCase().trim();
+    if (!t) return null;
+    const directMatch = t.match(/-?\d+(\.\d+)?/);
+    if (directMatch) return directMatch[0];
+
+    t = t.replace(/\bpoint\b/g, '.');
+    const words = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+        six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+        sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+        twenty: 20, thirty: 30, forty: 40, fifty: 50,
+        sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+        hundred: 100, thousand: 1000, lakh: 100000, million: 1000000
+    };
+
+    if (t.includes('.')) {
+        const [intPart, decPart] = t.split('.');
+        const intNum = parseVoiceWordsToNumber(intPart, words);
+        const decStr = decPart.trim().split(/\s+/).map(w => words[w] !== undefined ? words[w] : w).join('');
+        if (intNum !== null) return intNum + '.' + decStr;
+    }
+
+    const result = parseVoiceWordsToNumber(t, words);
+    if (result !== null) return String(result);
+    return null;
+}
+
+function parseVoiceWordsToNumber(text, words) {
+    let t = String(text || "").trim();
+    if (!t) return null;
+    if (/^\d+$/.test(t)) return parseInt(t, 10);
+    const tokens = t.split(/\s+/).filter(x => x !== '');
+    let total = 0, current = 0, found = false;
+    for (let token of tokens) {
+        if (words[token] !== undefined) {
+            found = true;
+            const val = words[token];
+            if (val === 100) current = (current || 1) * 100;
+            else if (val === 1000) { total += (current || 1) * 1000; current = 0; }
+            else if (val === 100000) { total += (current || 1) * 100000; current = 0; }
+            else if (val === 1000000) { total += (current || 1) * 1000000; current = 0; }
+            else current += val;
+        } else if (/^\d+$/.test(token)) {
+            found = true;
+            current += parseInt(token, 10);
+        }
+    }
+    if (!found) return null;
+    return total + current;
+}
+
+function wordToNumber(word) {
+    const w = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+        six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+        sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+        twenty: 20, thirty: 30, forty: 40, fifty: 50,
+        sixty: 60, seventy: 70, eighty: 80, ninety: 90
+    };
+    return w[word] !== undefined ? w[word] : null;
+}
+
+function updateVoiceButtonState() {
+    LOCK_FIELDS.forEach(f => {
+        const btn = document.getElementById('voice-' + f);
+        if (btn) {
+            if (lockState[f]) btn.classList.add('disabled');
+            else btn.classList.remove('disabled');
+        }
+    });
+}
+
+// ======================== GLOBAL VOICE MODE ========================
+let globalVoiceActive = false;
+let globalRecognition = null;
+let globalRestartTimer = null;
+
+function toggleGlobalVoice() {
+    if (globalVoiceActive) stopGlobalVoice();
+    else startGlobalVoice();
+}
+
+function startGlobalVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("❌ Voice input is not supported.\nPlease use Chrome, Edge, or Android Chrome.");
+        return;
+    }
+    if (currentRecognition) {
+        try { currentRecognition.stop(); } catch(e) {}
+        resetVoiceButtons();
+        currentRecognition = null;
+        currentVoiceField = null;
+    }
+    globalVoiceActive = true;
+    updateGlobalVoiceBtn();
+    showToast("🎤 Voice Mode ON — bolein: serial, d1, d2, d3, save, stop");
+    startGlobalRecognition();
+}
+
+function stopGlobalVoice() {
+    globalVoiceActive = false;
+    if (globalRestartTimer) { clearTimeout(globalRestartTimer); globalRestartTimer = null; }
+    if (globalRecognition) {
+        try { globalRecognition.stop(); } catch(e) {}
+        globalRecognition = null;
+    }
+    updateGlobalVoiceBtn();
+    showToast("🎤 Voice Mode OFF");
+}
+
+function updateGlobalVoiceBtn() {
+    const btn = document.getElementById('globalVoiceBtn');
+    if (!btn) return;
+    if (globalVoiceActive) {
+        btn.classList.add('active');
+        btn.innerHTML = "🎤 VOICE MODE: ON (bol rahe hain...)";
+    } else {
+        btn.classList.remove('active');
+        btn.innerHTML = "🎤 VOICE MODE: OFF";
+    }
+}
+
+function startGlobalRecognition() {
+    if (!globalVoiceActive) return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.continuous = false;
+
+    rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        console.log("Global voice heard:", transcript);
+        handleGlobalCommand(transcript);
+    };
+
+    rec.onerror = (event) => {
+        console.warn("Global voice error:", event.error);
+        if (event.error === 'not-allowed') {
+            alert("❌ Microphone permission denied.\nBrowser settings mein allow karein.");
+            stopGlobalVoice();
+            return;
+        }
+        if (event.error === 'no-speech' || event.error === 'aborted') return;
+    };
+
+    rec.onend = () => {
+        globalRecognition = null;
+        if (globalVoiceActive) {
+            globalRestartTimer = setTimeout(() => {
+                if (globalVoiceActive) startGlobalRecognition();
+            }, 300);
+        }
+    };
+
+    globalRecognition = rec;
+    try { rec.start(); } catch(e) {
+        console.warn("Global rec start failed:", e);
+        if (globalVoiceActive) {
+            globalRestartTimer = setTimeout(() => {
+                if (globalVoiceActive) startGlobalRecognition();
+            }, 800);
+        }
+    }
+}
+
+function handleGlobalCommand(rawText) {
+    let t = String(rawText || "").toLowerCase().trim();
+    if (!t) return;
+    t = t.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    if (/\b(stop|band karo|band kar|voice off)\b/.test(t)) {
+        showToast("🎤 Voice Mode OFF");
+        stopGlobalVoice();
+        return;
+    }
+
+    if (/\b(save|save karo|save kar|record save|save record)\b/.test(t)) {
+        handleSaveOrUpdate();
+        showToast("🎤 Save command received");
+        return;
+    }
+
+    if (/\b(clear|clear karo|delete|delete karo)\b/.test(t)) {
+        if (!lockState.d1) document.getElementById('d1').value = "";
+        if (!lockState.d2) document.getElementById('d2').value = "";
+        if (!lockState.d3) document.getElementById('d3').value = "";
+        recalcAllFields();
+        showToast("🎤 Fields cleared");
+        return;
+    }
+
+    let m = t.match(/\b(serial|sr|s r)\s*(number|no|numbar)?\s*(.+)$/);
+    if (m) {
+        const val = parseSerialVoice(m[3]);
+        if (val) {
+            const el = document.getElementById('serial');
+            el.value = val;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            showToast("🎤 Serial set: " + val);
+        } else {
+            showToast("⚠️ Serial samajh nahi aaya");
+        }
+        return;
+    }
+
+    m = t.match(/\b(d\s*one|d\s*1|d1|d\s*first|first d)\s*(.+)$/);
+    if (m) { applyVoiceToField('d1', parseVoiceNumber(m[2])); return; }
+
+    m = t.match(/\b(d\s*two|d\s*2|d2|d\s*second|second d)\s*(.+)$/);
+    if (m) { applyVoiceToField('d2', parseVoiceNumber(m[2])); return; }
+
+    m = t.match(/\b(d\s*three|d\s*3|d3|d\s*third|third d)\s*(.+)$/);
+    if (m) { applyVoiceToField('d3', parseVoiceNumber(m[2])); return; }
+
+    const active = document.activeElement;
+    if (active && active.tagName === 'INPUT' && ['d1','d2','d3','serial'].includes(active.id) && !active.disabled) {
+        const num = parseVoiceNumber(t);
+        if (num !== null) {
+            active.value = num;
+            active.dispatchEvent(new Event('input', { bubbles: true }));
+            recalcAllFields();
+            showToast("🎤 " + active.id.toUpperCase() + " set: " + num);
+            return;
+        }
+    }
+
+    showToast("🤔 Samajh nahi aaya: " + rawText);
+}
+
+function parseSerialVoice(text) {
+    let t = String(text || "").toLowerCase().trim();
+    t = t.replace(/\b(zero|oh)\b/g, '0')
+         .replace(/\bone\b/g, '1').replace(/\btwo\b/g, '2')
+         .replace(/\bthree\b/g, '3').replace(/\bfour\b/g, '4')
+         .replace(/\bfive\b/g, '5').replace(/\bsix\b/g, '6')
+         .replace(/\bseven\b/g, '7').replace(/\beight\b/g, '8')
+         .replace(/\bnine\b/g, '9')
+         .replace(/\bten\b/g, '10')
+         .replace(/\bhundred\b/g, '100')
+         .replace(/\bthousand\b/g, '1000')
+         .replace(/\s+/g, '')
+         .toUpperCase();
+    return t || null;
+}
+
+// ======================== INIT ========================
+function initApp() {
+    loadLockState();
+    applyAllLocks();
+    loadAutoIncrement();
+    applyAutoIncrementUI();
+    if (!lockState.date) document.getElementById("date").value = new Date().toISOString().split('T')[0];
+    document.getElementById("serial").value = "";
+    if (!lockState.d1) document.getElementById('d1').value = "";
+    if (!lockState.d2) document.getElementById('d2').value = "";
+    if (!lockState.d3) document.getElementById('d3').value = "";
+    ['load','ball','d1','d2','d3'].forEach(id => { document.getElementById(id).oninput = recalcAllFields; });
+    document.getElementById('confirmCopyBtn').onclick = copySelectedFields;
+    setupEnterNavigation();
+    persist();
+    recalcAllFields();
+    editIndex = null;
+    removeEditCardBorder();
+    setTimeout(() => updateVoiceButtonState(), 100);
+}
+
+window.checkLogin = checkLogin;
+window.openSettings = openSettings;
+window.closeSettings = closeSettings;
+window.saveNewPass = saveNewPass;
+window.handleSaveOrUpdate = handleSaveOrUpdate;
+window.showDataOnly = showDataOnly;
+window.showUIOnly = showUIOnly;
+window.openCopyModal = openCopyModal;
+window.closeCopyModal = closeCopyModal;
+window.syncToGoogleSheet = syncToGoogleSheet;
+window.proceedWithSync = proceedWithSync;
+window.closeSyncSummary = closeSyncSummary;
+window.findMissingSerials = findMissingSerials;
+window.clearAllData = clearAllData;
+window.deleteItem = deleteItem;
+window.startEdit = startEdit;
+window.cancelEditMode = cancelEditMode;
+window.recalcAllFields = recalcAllFields;
+window.copySelectedFields = copySelectedFields;
+window.toggleLock = toggleLock;
+window.confirmUnlock = confirmUnlock;
+window.closeUnlockPanel = closeUnlockPanel;
+window.toggleAutoIncrement = toggleAutoIncrement;
+window.startVoiceInput = startVoiceInput;
+window.updateVoiceButtonState = updateVoiceButtonState;
+window.toggleGlobalVoice = toggleGlobalVoice;
+</script>
+</body>
+</html>
