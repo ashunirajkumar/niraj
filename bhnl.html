@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>Brinell Hardness Pro | Full-Screen Camera 8x</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+#loginOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,#0f172a 0%,#020617 100%);z-index:10000;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(2px);padding:20px;}
+.login-box{background:rgba(15,23,42,0.98);padding:60px 50px;border-radius:30px;border:2px solid #38bdf8;box-shadow:0 0 50px rgba(56,189,248,0.4);text-align:center;width:400px;max-width:100%;}
+.login-box h2{font-family:'Orbitron',sans-serif;color:#38bdf8;margin-bottom:30px;letter-spacing:3px;font-size:1.4rem;white-space:nowrap;}
+.login-box input{width:100%;padding:15px;margin-bottom:20px;background:#000;border:1px solid #334155;color:#fff;border-radius:12px;text-align:center;font-size:1.1rem;outline:none;font-family:'JetBrains Mono',monospace;}
+.login-box button{width:100%;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#000;padding:16px;border-radius:12px;font-weight:bold;cursor:pointer;border:none;font-family:'Orbitron',sans-serif;font-size:1rem;transition:0.3s;}
+.login-box button:hover{background:#fff;box-shadow:0 0 20px #38bdf8;transform:translateY(-2px);}
+#errorMsg{color:#ff4444;margin-top:15px;display:none;}
+:root{--bg:#020617;--card-bg:rgba(15,23,42,0.85);--accent:#38bdf8;--success:#22c55e;--text:#f1f5f9;--glass-border:rgba(255,255,255,0.1);--line:#334155;--muted:#94a3b8;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{min-height:100vh;background:#020617;color:var(--text);font-family:'Rajdhani',sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:30px 20px;}
+.dashboard{width:100%;max-width:1700px;background:var(--card-bg);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:40px;padding:40px 35px;box-shadow:0 40px 100px rgba(0,0,0,0.8);position:relative;}
+header h1{font-family:'Orbitron',sans-serif;font-size:2.5rem;text-align:center;margin-bottom:8px;background:linear-gradient(to right,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.grid-container{display:grid;grid-template-columns:repeat(4,1fr);gap:25px;margin-bottom:40px;}
+.input-card{background:rgba(30,41,59,0.6);padding:22px 18px;border-radius:25px;border:1px solid var(--glass-border);transition:all 0.2s;}
+label{color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:12px;display:block;letter-spacing:1px;}
+input{width:100%;background:#000;border:1px solid #334155;border-radius:12px;color:#fff;font-size:1.4rem;padding:10px;font-family:'JetBrains Mono',monospace;text-align:center;transition:border 0.2s;outline:none;}
+input:focus{border-color:var(--accent);}
+.input-with-cam{position:relative;width:100%;}
+.input-with-cam input{width:100%;padding-right:48px;}
+.cam-btn,.serial-inc-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-width:0;padding:0;border-radius:10px;font-size:1rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s ease;-webkit-tap-highlight-color:transparent;z-index:2;font-weight:800;}
+.cam-btn{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#000;box-shadow:0 2px 8px rgba(56,189,248,0.35);}
+.cam-btn:hover{filter:brightness(1.12);}
+.cam-btn:active{filter:brightness(0.9);}
+.serial-inc-btn{background:rgba(71,85,105,0.7);color:#94a3b8;box-shadow:none;font-family:'Orbitron',sans-serif;}
+.serial-inc-btn:hover{background:rgba(100,116,139,0.85);color:#cbd5e1;}
+.serial-inc-btn.auto-on{background:linear-gradient(135deg,#22c55e,#16a34a);color:#000;box-shadow:0 0 12px rgba(34,197,94,0.9),0 0 20px rgba(34,197,94,0.5);animation:autoPulse 1.8s ease-in-out infinite;}
+@keyframes autoPulse{0%,100%{box-shadow:0 0 12px rgba(34,197,94,0.9),0 0 20px rgba(34,197,94,0.5);}50%{box-shadow:0 0 16px rgba(34,197,94,1),0 0 28px rgba(34,197,94,0.7);}}
+.lock-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-width:0;padding:0;border-radius:10px;font-size:1rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s ease;-webkit-tap-highlight-color:transparent;z-index:2;font-weight:800;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;box-shadow:0 2px 8px rgba(245,158,11,0.35);}
+.lock-btn:hover{filter:brightness(1.12);}
+.lock-btn:active{filter:brightness(0.9);}
+.lock-btn.locked{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 0 12px rgba(239,68,68,0.8);}
+.res-val{margin-top:15px;background:rgba(34,197,94,0.15);padding:10px;border-radius:10px;color:var(--success);font-weight:bold;text-align:center;font-size:1.1rem;}
+.btn-row{display:flex;justify-content:center;gap:20px;margin-top:25px;flex-wrap:wrap;}
+button{padding:14px 28px;border-radius:40px;cursor:pointer;font-family:'Orbitron',sans-serif;font-weight:bold;transition:0.25s;border:none;font-size:0.9rem;}
+#saveBtn{background:var(--accent);color:#000;box-shadow:0 4px 12px rgba(56,189,248,0.3);}
+#copyFlexBtn{background:#8b5cf6;color:white;}
+#clearAllBtn{background:#ef4444;color:#fff;}
+button:hover{transform:translateY(-2px);filter:brightness(1.05);}
+.table-container{margin-top:40px;overflow:auto;border-radius:20px;background:rgba(0,0,0,0.5);max-height:480px;border:1px solid rgba(56,189,248,0.2);position:relative;}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;display:table;}
+thead{display:table-header-group;}
+tbody{display:table-row-group;}
+th{background:#0f172a;padding:16px 12px;color:#38bdf8;position:sticky;top:0;z-index:5;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;border-bottom:2px solid #38bdf8;box-shadow:0 3px 8px rgba(0,0,0,0.55);display:table-cell;font-size:0.78rem;white-space:nowrap;}
+td{padding:14px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.95rem;color:#e2e8f0;}
+#settingsPanel,#copyModal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0f172a;padding:35px;border-radius:30px;border:2px solid var(--accent);z-index:10001;width:450px;max-width:90%;box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+#copyModal h3,#settingsPanel h2{color:var(--accent);margin-bottom:20px;font-family:'Orbitron';text-align:center;}
+.checkbox-group{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0;max-height:280px;overflow-y:auto;padding:5px;}
+.checkbox-group label{display:flex;align-items:center;gap:8px;color:white;font-family:monospace;font-size:1rem;cursor:pointer;}
+.checkbox-group input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
+.modal-buttons{display:flex;gap:12px;justify-content:center;margin-top:15px;}
+.modal-buttons button{padding:10px 20px;font-size:0.9rem;}
+.history-controls{position:fixed;bottom:30px;right:30px;display:none;flex-direction:column;gap:12px;z-index:10003;}
+#syncBtn{background:#0284c7;color:white;box-shadow:0 4px 15px rgba(2,132,199,0.4);}
+#backToUIBtn{background:var(--accent);color:#000;box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+.history-controls button{padding:12px 24px;border-radius:50px;font-family:'Orbitron',sans-serif;font-weight:bold;cursor:pointer;border:none;font-size:0.9rem;transition:0.2s;}
+#toastMsg{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--success);color:white;padding:14px 32px;border-radius:50px;font-weight:bold;display:none;z-index:12000;max-width:90%;text-align:center;}
+.footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(56,189,248,0.3);font-family:'Rajdhani',sans-serif;font-size:0.85rem;color:#94a3b8;letter-spacing:1px;}
+#settingsBtn{transition:transform 0.3s ease;}
+#settingsBtn:hover{transform:rotate(25deg);}
+.edit-card-border{border:2px solid #fbbf24 !important;box-shadow:0 0 8px #fbbf24;}
+#cameraModal{position:fixed;inset:0;background:#020617;z-index:10500;display:none;overflow:hidden;}
+#cameraModal.open{display:block;}
+.cam-modal-inner{width:100vw;height:100vh;height:100dvh;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at 50% 0%,#0f172a 0%,#020617 100%);overflow:hidden;}
+.cam-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;min-width:0;}
+.cam-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;}
+.cam-modal-head h3{font-family:'Orbitron',sans-serif;color:var(--accent);font-size:1.05rem;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.cam-modal-head h3 span{color:#fff;background:rgba(56,189,248,0.2);padding:2px 10px;border-radius:8px;font-family:'JetBrains Mono',monospace;}
+.cam-head-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+.cam-close{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:50%;width:38px;height:38px;min-width:38px;cursor:pointer;font-size:1rem;padding:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.cam-close:hover{background:var(--accent);color:#000;}
+.bc-head-btn{background:transparent;border:1px solid rgba(56,189,248,0.6);color:var(--accent);border-radius:50%;width:38px;height:38px;min-width:38px;cursor:pointer;font-size:0.95rem;padding:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;-webkit-tap-highlight-color:transparent;}
+.bc-head-btn:hover{background:rgba(56,189,248,0.15);}
+.bc-head-btn.active{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,0.7);}
+.cam-wrap{position:relative;flex:1 1 auto;min-height:0;background:#05080f;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px;transition:box-shadow 0.2s,border-color 0.2s;}
+#video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+#view{display:none;position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;background:#000;border-radius:8px;touch-action:none;cursor:crosshair;transition:filter 0.15s;}
+.cam-wrap.live #view{display:block;}
+#camHint{color:var(--muted);font-size:0.9rem;padding:40px 18px;text-align:center;line-height:1.5;}
+.cam-wrap.live #camHint{display:none;}
+#zoomIndicator{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.72);color:#fff;padding:4px 12px;border-radius:8px;font-size:0.82rem;font-weight:800;display:none;z-index:5;pointer-events:none;font-family:'Orbitron',sans-serif;border:1px solid rgba(56,189,248,0.4);}
+body.cam-selecting .cam-wrap{box-shadow:0 0 0 2px var(--success) inset;border-color:var(--success);}
+.cam-tap-hint{position:absolute;top:10px;left:10px;background:rgba(0,214,143,0.92);color:#04281a;padding:6px 12px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.82rem;line-height:1.35;max-width:62%;z-index:7;pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.45);}
+.bc-panel{position:absolute;top:10px;right:10px;width:230px;max-width:calc(100% - 20px);background:rgba(10,16,30,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,0.55);border-radius:14px;padding:12px;display:none;flex-direction:column;gap:10px;z-index:11;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,0.75);animation:bcSlideIn 0.18s ease;}
+.bc-panel.open{display:flex;}
+@keyframes bcSlideIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.bc-panel-title{font-family:'Orbitron',sans-serif;font-size:0.72rem;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.bc-panel-row{display:flex;align-items:center;gap:8px;}
+.bc-panel-row>label{font-size:1rem;color:#38bdf8;margin:0;width:18px;text-align:center;font-weight:700;line-height:1;padding:0;flex:0 0 auto;display:inline-block;letter-spacing:0;}
+input.bc-range{flex:1 1 auto;min-width:0;width:auto;height:20px;padding:0;margin:0;background:transparent;border:none;border-radius:0;accent-color:var(--accent);font-size:0;text-align:left;box-shadow:none;}
+.bc-panel-val{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#cbd5e1;min-width:40px;text-align:right;white-space:nowrap;flex:0 0 auto;}
+#cameraModal .bc-panel-reset{width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:#cbd5e1;font-size:0.78rem;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;-webkit-tap-highlight-color:transparent;min-height:30px;box-shadow:none;letter-spacing:0.3px;}
+#cameraModal .bc-panel-reset:hover{background:#1e293b;color:#fff;transform:none;}
+.cam-pair-actions{position:absolute;inset:0;display:none;pointer-events:none;z-index:6;}
+.cam-pair-actions.show{display:block;}
+@keyframes ftSlideIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+#camFineTune{position:absolute;top:76px;right:10px;display:none;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;max-width:calc(100% - 20px);padding:6px 8px;background:rgba(10,16,30,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.5);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,0.65);pointer-events:auto;animation:ftSlideIn 0.18s ease;min-width:0;}
+#camFineTune.open{display:inline-flex;}
+.ft-toggle-btn{position:absolute;right:8px;top:38px;width:26px;height:26px;border-radius:50%;background:rgba(10,16,30,0.78);border:1px solid rgba(56,189,248,0.6);color:#38bdf8;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:9;pointer-events:auto;font-size:0.85rem;line-height:1;padding:0;min-width:0;min-height:0;font-family:'Orbitron',sans-serif;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all 0.15s;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(0,0,0,0.55);}
+.ft-toggle-btn.show{display:flex;}
+.ft-toggle-btn:hover{background:rgba(56,189,248,0.28);}
+.ft-toggle-btn.active{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,0.7);}
+.cam-dist-label{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(5,10,20,0.9);color:#00ff9d;padding:6px 14px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.9rem;border:1px solid rgba(0,255,157,0.55);box-shadow:0 4px 16px rgba(0,0,0,0.7);display:none;z-index:8;pointer-events:none;white-space:nowrap;letter-spacing:0.4px;}
+.cam-dist-label.show{display:block;}
+.ft-group{display:inline-flex;align-items:center;gap:2px;background:rgba(30,41,59,0.55);padding:2px 4px 2px 7px;border-radius:7px;border:1px solid rgba(56,189,248,0.15);}
+.ft-label{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.4px;color:#64748b;font-weight:800;font-family:'Rajdhani',sans-serif;margin-right:2px;}
+.ft-btn{padding:3px 7px;font-size:0.7rem;font-family:'Orbitron',sans-serif;font-weight:700;background:#1e293b;color:#cbd5e1;border:1px solid transparent;border-radius:4px;cursor:pointer;min-height:20px;min-width:22px;transition:all 0.15s;line-height:1;-webkit-tap-highlight-color:transparent;}
+.ft-btn:hover{filter:brightness(1.2);}
+.ft-btn.active{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 6px rgba(56,189,248,0.6);}
+.ft-dpad{display:inline-flex;align-items:center;gap:2px;background:rgba(30,41,59,0.55);padding:2px;border-radius:7px;border:1px solid rgba(56,189,248,0.15);}
+.ft-arrow{padding:3px 6px;min-height:22px;min-width:24px;background:#334155;color:#fff;border:none;border-radius:4px;font-size:0.72rem;cursor:pointer;transition:0.15s;font-family:'Orbitron',sans-serif;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;-webkit-tap-highlight-color:transparent;}
+.ft-arrow:hover{background:var(--accent);color:#000;}
+.ft-arrow:active{transform:scale(0.9);}
+.pa-buttons{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;gap:6px;align-items:center;padding:6px;background:rgba(10,16,30,0.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.4);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,0.6);pointer-events:auto;animation:paSlideIn 0.18s ease;flex:0 0 auto;}
+@keyframes paSlideIn{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
+.pa-buttons button{padding:9px 15px;font-size:0.85rem;font-family:'Orbitron',sans-serif;font-weight:700;border-radius:10px;border:none;cursor:pointer;min-height:40px;transition:filter 0.15s;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+.pa-buttons button.pair-next{background:linear-gradient(135deg,#22c55e,#16a34a);color:#000;box-shadow:0 3px 10px rgba(34,197,94,0.4);}
+.pa-buttons button.pair-retry{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;box-shadow:0 3px 10px rgba(245,158,11,0.4);}
+.pa-buttons button.pair-done{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#000;box-shadow:0 3px 10px rgba(56,189,248,0.4);}
+.pa-buttons button:hover{filter:brightness(1.12);}
+.cam-controls{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;}
+#cameraModal button{padding:10px 14px;border-radius:12px;font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:700;border:none;cursor:pointer;transition:0.15s;min-height:42px;letter-spacing:0.3px;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+#cameraModal .cam-primary{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#000;box-shadow:0 4px 12px rgba(56,189,248,0.3);}
+#cameraModal .cam-primary:hover{filter:brightness(1.1);}
+#cameraModal .cam-ghost{background:transparent;border:1px solid var(--line);color:#cbd5e1;}
+#cameraModal .cam-ghost:hover{background:#1e293b;}
+#cameraModal .cam-icon{background:#334155;color:#fff;min-width:46px;padding:0 12px;font-size:1.05rem;}
+#cameraModal .cam-mini{background:#334155;color:#cbd5e1;padding:8px 6px;font-size:0.82rem;min-height:38px;flex:1 1 0;font-family:'Orbitron',sans-serif;font-weight:700;}
+#cameraModal .cam-mini.zoom-on{background:var(--accent);color:#000;box-shadow:0 3px 10px rgba(56,189,248,0.4);}
+#cameraModal .cam-measure-btn{flex:1 1 auto;font-size:1rem;font-family:'Orbitron',sans-serif;padding:12px 18px;}
+#cameraModal .cam-auto-btn{background:#334155;color:#cbd5e1;border:1px solid var(--line);font-family:'Orbitron',sans-serif;font-size:0.82rem;padding:10px 10px;min-width:78px;}
+#cameraModal .cam-auto-btn.auto-on{background:linear-gradient(135deg,#22c55e,#16a34a);color:#000;box-shadow:0 0 14px rgba(34,197,94,0.7),0 3px 10px rgba(34,197,94,0.4);border-color:#16a34a;}
+.cam-row{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap;}
+.cam-row>button{flex:0 0 auto;}
+.cam-row>button.cam-measure-btn{flex:1 1 auto;}
+.cam-zoom-row{display:flex;gap:5px;}
+.cam-zoom-row>button{flex:1 1 0;}
+.cam-calib-box{background:rgba(30,41,59,0.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;}
+.cam-calib-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.cam-calib-row label{font-size:0.78rem;color:var(--muted);margin:0;letter-spacing:0.4px;white-space:nowrap;}
+.cam-calib-row input{width:74px !important;max-width:74px;font-size:0.92rem;padding:7px;text-align:center;border-radius:8px;flex:0 0 auto;}
+.cam-calib-row button{flex:0 0 auto;padding:7px 12px !important;font-size:0.78rem !important;min-height:34px !important;}
+.cam-calib-info{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.78rem;}
+#calibBadge{color:#fca5a5;padding:3px 10px;background:rgba(239,68,68,0.12);border-radius:20px;font-weight:700;font-size:0.75rem;}
+#calibBadge.ok{color:#86efac;background:rgba(34,197,94,0.12);}
+.cam-status{font-size:0.8rem;color:#cbd5e1;padding:8px 12px;background:rgba(56,189,248,0.08);border-radius:10px;border-left:3px solid var(--accent);text-align:center;line-height:1.4;}
+.cam-status.error{background:rgba(239,68,68,0.1);border-left-color:#ef4444;color:#fca5a5;}
+.cam-status.ok{background:rgba(34,197,94,0.1);border-left-color:var(--success);color:#86efac;}
+.cam-status.auto{background:rgba(34,197,94,0.12);border-left-color:#22c55e;color:#86efac;}
+.gap-modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:11500;display:none;align-items:center;justify-content:center;padding:20px;animation:gapFadeIn 0.25s ease;overflow-y:auto;}
+.gap-modal-overlay.open{display:flex;}
+@keyframes gapFadeIn{from{opacity:0;}to{opacity:1;}}
+.gap-modal{background:linear-gradient(160deg,#1e1b4b 0%,#0f172a 55%,#0a0f1e 100%);border:2px solid transparent;background-clip:padding-box;border-radius:24px;padding:28px 24px 22px;width:100%;max-width:540px;max-height:calc(100vh - 40px);overflow-y:auto;box-shadow:0 0 0 2px rgba(251,146,60,0.65),0 0 40px rgba(239,68,68,0.4),0 0 80px rgba(251,146,60,0.2),0 20px 60px rgba(0,0,0,0.85);text-align:center;position:relative;animation:gapSlideIn 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes gapSlideIn{from{transform:scale(0.85) translateY(20px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+.gap-modal-icon{font-size:3.4rem;line-height:1;margin-bottom:14px;display:inline-block;animation:gapIconPulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(251,146,60,0.9));}
+@keyframes gapIconPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 12px rgba(251,146,60,0.9));}50%{transform:scale(1.18);filter:drop-shadow(0 0 26px rgba(239,68,68,1));}}
+.gap-modal h2{font-family:'Orbitron',sans-serif;font-size:1.45rem;margin:0 0 6px;background:linear-gradient(90deg,#fbbf24 0%,#f97316 50%,#ef4444 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1.2px;font-weight:800;}
+.gap-modal-sub{color:#94a3b8;font-size:0.92rem;margin:0 0 20px;line-height:1.5;}
+.gap-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.gap-stat{padding:14px 12px;border-radius:14px;text-align:center;position:relative;overflow:hidden;}
+.gap-stat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent);pointer-events:none;}
+.gap-stat.green{background:linear-gradient(135deg,rgba(34,197,94,0.22),rgba(22,163,74,0.08));border:1px solid rgba(34,197,94,0.55);box-shadow:0 0 22px rgba(34,197,94,0.25),inset 0 1px 0 rgba(255,255,255,0.1);}
+.gap-stat.red{background:linear-gradient(135deg,rgba(239,68,68,0.28),rgba(220,38,38,0.12));border:1px solid rgba(239,68,68,0.7);animation:gapRedGlow 1.5s ease-in-out infinite;}
+@keyframes gapRedGlow{0%,100%{box-shadow:0 0 20px rgba(239,68,68,0.35),inset 0 1px 0 rgba(255,255,255,0.1);}50%{box-shadow:0 0 34px rgba(239,68,68,0.7),inset 0 1px 0 rgba(255,255,255,0.15);}}
+.gap-stat-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:1.1px;color:#94a3b8;margin-bottom:8px;font-weight:700;position:relative;z-index:1;}
+.gap-stat-value{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:800;line-height:1;position:relative;z-index:1;}
+.gap-stat.green .gap-stat-value{color:#4ade80;text-shadow:0 0 14px rgba(74,222,128,0.7);}
+.gap-stat.red .gap-stat-value{color:#f87171;text-shadow:0 0 16px rgba(248,113,113,0.85);}
+.gap-list-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:1.2px;color:#fca5a5;margin-bottom:8px;font-weight:700;text-align:left;display:flex;align-items:center;gap:6px;}
+.gap-list{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:rgba(15,23,42,0.75);border-radius:12px;border:1px solid rgba(239,68,68,0.35);max-height:160px;overflow-y:auto;margin-bottom:22px;justify-content:center;}
+.gap-list::-webkit-scrollbar{width:6px;}
+.gap-list::-webkit-scrollbar-track{background:rgba(0,0,0,0.3);border-radius:3px;}
+.gap-list::-webkit-scrollbar-thumb{background:rgba(239,68,68,0.5);border-radius:3px;}
+.gap-chip{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;padding:5px 11px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:700;box-shadow:0 3px 10px rgba(220,38,38,0.45),inset 0 1px 0 rgba(255,255,255,0.15);border:1px solid rgba(248,113,113,0.5);animation:chipFadeIn 0.3s ease backwards;}
+@keyframes chipFadeIn{from{opacity:0;transform:scale(0.7);}to{opacity:1;transform:scale(1);}}
+.gap-chip.extra{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 3px 10px rgba(245,158,11,0.5),inset 0 1px 0 rgba(255,255,255,0.15);border-color:rgba(251,191,36,0.6);color:#000;}
+.gap-modal-buttons{display:flex;gap:10px;flex-wrap:wrap;}
+.gap-modal-buttons button{flex:1 1 140px;padding:14px 18px;border-radius:12px;font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;border:none;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;-webkit-tap-highlight-color:transparent;min-height:48px;}
+.gap-cancel{background:linear-gradient(135deg,#475569,#334155);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1);}
+.gap-cancel:hover{background:linear-gradient(135deg,#64748b,#475569);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.5);}
+.gap-continue{background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;box-shadow:0 4px 16px rgba(249,115,22,0.55),inset 0 1px 0 rgba(255,255,255,0.2);animation:continueGlow 2s ease-in-out infinite;}
+@keyframes continueGlow{0%,100%{box-shadow:0 4px 16px rgba(249,115,22,0.55),inset 0 1px 0 rgba(255,255,255,0.2);}50%{box-shadow:0 4px 24px rgba(239,68,68,0.8),inset 0 1px 0 rgba(255,255,255,0.3);}}
+.gap-continue:hover{filter:brightness(1.12);transform:translateY(-2px);}
+.gap-continue:active{transform:translateY(0);}
+
+/* ================================================================
+   ✅ DESKTOP VIEW: Camera CENTERED, Controls RIGHT side (top aligned)
+   Mobile view (<1025px) bilkul untouched
+   ================================================================ */
+@media (min-width:1025px){
+    .cam-modal-inner{
+        max-width:none;
+        width:100vw;
+        height:100vh;
+        height:100dvh;
+        padding:12px 16px;
+        padding-top:calc(12px + env(safe-area-inset-top));
+        padding-bottom:calc(12px + env(safe-area-inset-bottom));
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:12px;
+        overflow:hidden;
+    }
+
+    .cam-modal-head{
+        width:100%;
+        max-width:1560px;
+        margin:0 auto;
+        flex:0 0 auto;
+    }
+    .cam-modal-head h3{font-size:1.2rem;}
+
+    .cam-body{
+        width:100%;
+        max-width:1560px;
+        margin:0 auto;
+        flex:1 1 auto;
+        min-height:0;
+        min-width:0;
+        display:flex;
+        flex-direction:row;
+        align-items:stretch;
+        justify-content:center;
+        gap:14px;
+    }
+
+    .cam-wrap{
+        flex:1 1 auto;
+        width:auto;
+        min-width:0;
+        min-height:0;
+        height:100%;
+        border-radius:14px;
+    }
+
+    .cam-controls{
+        flex:0 0 380px;
+        width:380px;
+        max-width:380px;
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+        overflow-y:auto;
+        padding:4px 6px 4px 0;
+        max-height:100%;
+    }
+    .cam-controls .cam-row{width:100%;gap:10px;}
+    .cam-controls .cam-row > button{flex:1 1 0;}
+    .cam-controls #btnStartCam,
+    .cam-controls #btnStopCam{flex:0 0 auto;min-width:100px;}
+    .cam-controls .cam-zoom-row > button{
+        flex:1 1 0;
+        min-height:46px;
+        font-size:0.92rem;
+    }
+    .cam-controls .cam-measure-btn{
+        width:100%;
+        font-size:1.08rem !important;
+        padding:15px !important;
+        min-height:54px !important;
+    }
+    #cameraModal .cam-primary,
+    #cameraModal .cam-ghost,
+    #cameraModal .cam-icon,
+    #cameraModal .cam-mini{
+        font-size:0.95rem;
+        min-height:46px;
+    }
+    #cameraModal .cam-auto-btn{
+        font-size:0.92rem;
+        min-height:46px;
+        min-width:94px;
+    }
+
+    .cam-calib-box{
+        width:100%;
+        padding:12px 14px;
+        gap:10px;
+    }
+    .cam-calib-row{
+        display:grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap:8px;
+        align-items:center;
+    }
+    .cam-calib-row input{
+        width:100% !important;
+        max-width:none !important;
+        font-size:1rem;
+    }
+    .cam-calib-row label{font-size:0.85rem;}
+    .cam-calib-row button{
+        padding:10px 16px !important;
+        font-size:0.85rem !important;
+        min-height:42px !important;
+    }
+    .cam-calib-info{font-size:0.85rem;}
+    #calibBadge{font-size:0.82rem;padding:5px 12px;}
+
+    .cam-status{
+        font-size:0.9rem;
+        line-height:1.5;
+        padding:12px 14px;
+    }
+
+    .cam-tap-hint{font-size:0.92rem;padding:8px 14px;max-width:55%;}
+    .cam-dist-label{font-size:1.05rem;padding:8px 18px;top:12px;}
+    #zoomIndicator{font-size:0.95rem;padding:6px 14px;top:12px;right:12px;}
+    .pa-buttons{bottom:14px;padding:8px;gap:8px;}
+    .pa-buttons button{padding:12px 22px;font-size:0.95rem;min-height:46px;}
+    .ft-toggle-btn{width:32px;height:32px;font-size:1rem;top:48px;right:14px;}
+    #camFineTune{top:92px;right:14px;gap:10px;padding:8px 12px;}
+    .ft-btn{font-size:0.85rem;padding:5px 10px;min-height:28px;min-width:30px;}
+    .ft-arrow{padding:5px 9px;min-height:30px;min-width:32px;font-size:0.9rem;}
+    .ft-label{font-size:0.72rem;}
+    .ft-group{padding:3px 5px 3px 9px;}
+    .bc-panel{width:280px;padding:16px;gap:12px;top:14px;right:14px;}
+    .bc-panel-title{font-size:0.82rem;margin-bottom:4px;}
+    .bc-panel-row>label{font-size:1.1rem;width:22px;}
+    input.bc-range{height:24px;}
+    .bc-panel-val{font-size:0.82rem;min-width:52px;}
+    #cameraModal .bc-panel-reset{font-size:0.88rem;min-height:38px;padding:9px 14px !important;}
+    .cam-close,.bc-head-btn{width:44px;height:44px;min-width:44px;font-size:1.1rem;}
+
+    body.cam-modal-open{overflow:hidden;height:100vh;}
+}
+
+@media (max-width:1024px){
+    .grid-container{grid-template-columns:repeat(2,1fr);gap:18px;}
+    .grid-container#gridRow2{grid-template-columns:repeat(2,1fr) !important;}
+}
+@media (max-width:768px){
+    body{padding:12px 8px;}
+    .dashboard{padding:22px 16px;border-radius:22px;}
+    header h1{font-size:1.5rem;letter-spacing:1px;}
+    .login-box{padding:40px 24px;border-radius:22px;}
+    .login-box h2{font-size:1.1rem;letter-spacing:2px;}
+    .grid-container,.grid-container#gridRow2{grid-template-columns:1fr !important;gap:14px;margin-bottom:22px;}
+    .input-card{padding:16px 14px;border-radius:18px;}
+    label{font-size:0.82rem;margin-bottom:8px;}
+    input{font-size:1.15rem;padding:9px;}
+    .input-with-cam input{padding-right:44px;}
+    .cam-btn,.serial-inc-btn,.lock-btn{width:32px;height:32px;font-size:0.92rem;}
+    .res-val{font-size:0.95rem;padding:8px;margin-top:10px;}
+    .btn-row{gap:10px;margin-top:18px;}
+    .btn-row button{flex:1 1 100%;width:100%;padding:13px 16px;font-size:0.82rem;}
+    #settingsBtn{top:12px;right:12px;padding:6px 12px;font-size:0.72rem;}
+    .table-container{margin-top:25px;max-height:60vh;}
+    table{font-size:0.75rem;min-width:700px;}
+    th{padding:12px 8px;font-size:0.72rem;}
+    td{padding:10px 6px;font-size:0.8rem;}
+    td button{padding:5px 8px !important;font-size:0.72rem;}
+    .history-controls{bottom:16px;right:16px;gap:10px;}
+    .history-controls button{padding:11px 18px;font-size:0.78rem;}
+    #settingsPanel,#copyModal{padding:24px 18px;border-radius:22px;}
+    .checkbox-group{grid-template-columns:1fr;gap:10px;}
+    .modal-buttons{flex-direction:column;}
+    .modal-buttons button{width:100%;}
+    #toastMsg{padding:12px 20px;font-size:0.85rem;bottom:18px;}
+    .footer{margin-top:25px;font-size:0.78rem;}
+    .cam-modal-inner{padding:6px 8px;gap:6px;}
+    .cam-body{gap:6px;}
+    .cam-modal-head h3{font-size:0.9rem;}
+    .cam-close{width:34px;height:34px;min-width:34px;}
+    .bc-head-btn{width:34px;height:34px;min-width:34px;font-size:0.85rem;}
+    .cam-head-actions{gap:6px;}
+    #cameraModal button{font-size:0.82rem;padding:8px 10px;min-height:38px;}
+    #cameraModal .cam-measure-btn{font-size:0.9rem;padding:11px 12px;}
+    #cameraModal .cam-auto-btn{font-size:0.74rem;padding:8px 8px;min-width:68px;}
+    .cam-calib-row label{font-size:0.72rem;}
+    .cam-calib-row input{width:66px !important;max-width:66px;font-size:0.86rem;padding:6px;}
+    .cam-calib-row button{padding:6px 10px !important;font-size:0.74rem !important;min-height:32px !important;}
+    #calibBadge{font-size:0.7rem;}
+    .cam-status{font-size:0.75rem;padding:7px 10px;}
+    .ft-toggle-btn{top:34px;right:6px;width:24px;height:24px;font-size:0.78rem;}
+    #camFineTune{top:66px;right:6px;padding:5px 6px;gap:5px;}
+    #camFineTune{gap:5px;}
+    .ft-btn{font-size:0.68rem;padding:3px 6px;min-height:20px;min-width:22px;}
+    .ft-arrow{padding:3px 5px;min-height:22px;min-width:24px;font-size:0.72rem;}
+    .ft-label{font-size:0.56rem;}
+    .pa-buttons{bottom:8px;padding:5px;gap:5px;}
+    .pa-buttons button{padding:8px 13px;font-size:0.78rem;min-height:36px;}
+    .cam-dist-label{top:6px;font-size:0.82rem;padding:5px 12px;}
+    .cam-tap-hint{top:6px;left:6px;font-size:0.74rem;padding:5px 9px;max-width:66%;}
+    #cameraModal .cam-mini{font-size:0.74rem;padding:8px 4px;min-height:36px;}
+    .bc-panel{padding:10px;width:210px;gap:8px;top:8px;right:8px;}
+    .bc-panel-title{font-size:0.66rem;}
+    input.bc-range{height:18px;}
+    .bc-panel-val{font-size:0.64rem;min-width:36px;}
+    #cameraModal .bc-panel-reset{min-height:28px;font-size:0.72rem;}
+    .gap-modal{padding:22px 16px 18px;border-radius:20px;}
+    .gap-modal-icon{font-size:2.8rem;margin-bottom:10px;}
+    .gap-modal h2{font-size:1.15rem;}
+    .gap-modal-sub{font-size:0.84rem;margin-bottom:16px;}
+    .gap-stat-value{font-size:1.6rem;}
+    .gap-list{max-height:120px;padding:10px;}
+    .gap-chip{font-size:0.75rem;padding:4px 9px;}
+    .gap-modal-buttons{flex-direction:column;}
+    .gap-modal-buttons button{flex:1 1 100%;padding:12px 16px;font-size:0.82rem;min-height:44px;}
+}
+@media (max-width:420px){
+    header h1{font-size:1.25rem;}
+    .login-box{padding:30px 18px;}
+    .login-box input{padding:12px;font-size:1rem;}
+    #cameraModal button{font-size:0.78rem;padding:7px 8px;min-height:36px;}
+    .cam-mini{font-size:0.7rem !important;}
+    .bc-head-btn{width:32px;height:32px;min-width:32px;font-size:0.8rem;}
+    .cam-head-actions{gap:5px;}
+    .ft-toggle-btn{top:30px;right:5px;width:22px;height:22px;font-size:0.72rem;}
+    #camFineTune{top:58px;right:5px;padding:4px 5px;gap:4px;}
+    #camFineTune{gap:4px;}
+    .ft-btn{font-size:0.62rem;padding:2px 5px;min-height:18px;min-width:20px;}
+    .ft-arrow{padding:2px 5px;min-height:20px;min-width:22px;font-size:0.68rem;}
+    .ft-label{font-size:0.52rem;}
+    .ft-group{padding:2px 3px 2px 5px;}
+    .pa-buttons{bottom:6px;padding:4px;gap:4px;}
+    .pa-buttons button{padding:7px 11px;font-size:0.72rem;min-height:34px;}
+    .cam-dist-label{top:4px;font-size:0.74rem;padding:4px 10px;}
+    .cam-tap-hint{top:4px;left:4px;font-size:0.68rem;padding:4px 8px;max-width:70%;}
+    .bc-panel{padding:8px;width:190px;gap:6px;}
+    input.bc-range{height:16px;}
+    .bc-panel-val{font-size:0.58rem;min-width:32px;}
+    #cameraModal .bc-panel-reset{min-height:26px;font-size:0.68rem;}
+    .gap-modal h2{font-size:1rem;}
+    .gap-stat-value{font-size:1.4rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2>🔒 SYSTEM ACCESS</h2>
+        <input type="text" id="userInput" placeholder="Admin ID" autocomplete="off">
+        <input type="password" id="passInput" placeholder="Password" autocomplete="off">
+        <button onclick="checkLogin()">UNLOCK SYSTEM</button>
+        <p id="errorMsg" style="color: #ff4444; margin-top: 15px; display: none;">Invalid Credentials!</p>
+    </div>
+</div>
+
+<div id="settingsPanel">
+    <h2>⚙️ UPDATE CREDENTIALS</h2>
+    <input type="text" id="newID" placeholder="New Username" style="margin-bottom:15px; width:100%; padding:12px;">
+    <input type="password" id="newPass" placeholder="New Password" style="margin-bottom:20px; width:100%; padding:12px;">
+    <div style="display:flex; gap:12px">
+        <button onclick="saveNewPass()" style="background:var(--success); color:white; flex:1;">💾 SAVE</button>
+        <button onclick="closeSettings()" style="background:#ef4444; color:white; flex:1;">CANCEL</button>
+    </div>
+</div>
+
+<div id="copyModal">
+    <h3>📋 SELECT FIELDS TO COPY</h3>
+    <p style="text-align:center; color:#cbd5e1; font-size:0.82rem; margin-bottom:12px;">Copies <b>all saved records</b> from history (exactly as stored).</p>
+    <div class="checkbox-group" id="copyFieldsList">
+        <label><input type="checkbox" class="copy-field" value="serial" checked> Serial</label>
+        <label><input type="checkbox" class="copy-field" value="date" checked> Date</label>
+        <label><input type="checkbox" class="copy-field" value="load"> Load</label>
+        <label><input type="checkbox" class="copy-field" value="ball"> Ball</label>
+        <label><input type="checkbox" class="copy-field" value="d1" checked> D1</label>
+        <label><input type="checkbox" class="copy-field" value="hb1" checked> HB1</label>
+        <label><input type="checkbox" class="copy-field" value="d2" checked> D2</label>
+        <label><input type="checkbox" class="copy-field" value="hb2" checked> HB2</label>
+        <label><input type="checkbox" class="copy-field" value="d3" checked> D3</label>
+        <label><input type="checkbox" class="copy-field" value="hb3" checked> HB3</label>
+        <label><input type="checkbox" class="copy-field" value="avg" checked> AVG HB</label>
+    </div>
+    <div style="margin: 15px 0 5px; text-align:center;">
+        <label style="color:white; display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="copyHeaderCheckbox" style="width:18px; height:18px; margin:0;"> 📋 Include Header (Field Names)
+        </label>
+    </div>
+    <div class="modal-buttons">
+        <button id="confirmCopyBtn" style="background:var(--success);">📋 COPY</button>
+        <button onclick="closeCopyModal()" style="background:#475569;">CLOSE</button>
+    </div>
+</div>
+
+<div id="serialGapModal" class="gap-modal-overlay">
+    <div class="gap-modal">
+        <div class="gap-modal-icon">⚠️</div>
+        <h2>Serial Gap Detected!</h2>
+        <p class="gap-modal-sub">Kuch serial numbers missing hain — sync se pehle check karein</p>
+        <div class="gap-stats">
+            <div class="gap-stat green">
+                <div class="gap-stat-label">Total Entries</div>
+                <div class="gap-stat-value" id="gapTotalEntries">0</div>
+            </div>
+            <div class="gap-stat red">
+                <div class="gap-stat-label">Missing Serials</div>
+                <div class="gap-stat-value" id="gapMissingCount">0</div>
+            </div>
+        </div>
+        <div class="gap-list-label">🚫 Missing Serials:</div>
+        <div class="gap-list" id="gapList"></div>
+        <div class="gap-modal-buttons">
+            <button class="gap-cancel" id="gapCancelBtn">✕ Cancel Sync</button>
+            <button class="gap-continue" id="gapContinueBtn">☁️ Continue Anyway</button>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+    <button id="settingsBtn" onclick="openSettings()" style="position:absolute; top:20px; right:25px; background:rgba(56,189,248,0.15); border:1px solid var(--accent); color:var(--accent); padding:8px 18px; border-radius:40px; cursor:pointer;">⚙️ CREDENTIALS</button>
+    <header id="mainHeader">
+        <h1>BRINELL TESTER PRO</h1>
+        <p style="text-align:center; color:#64748b; letter-spacing:2px;">CAMERA MEASUREMENT • CLOUD SYNC ENABLED</p>
+    </header>
+    <div id="inputGrids">
+        <div class="grid-container" id="gridRow1">
+            <div class="input-card">
+                <label>🏷️ SERIAL No.</label>
+                <div class="input-with-cam">
+                    <input type="text" id="serial" placeholder="SR-001">
+                    <button type="button" id="serialToggleBtn" class="serial-inc-btn" onclick="toggleSerialAuto()" title="Auto-increment OFF (click to turn on)">▶</button>
+                </div>
+            </div>
+            <div class="input-card"><label>📅 TEST DATE</label><input type="date" id="date"></div>
+            <div class="input-card">
+                <label>⚡ LOAD (kgf)</label>
+                <div class="input-with-cam">
+                    <input type="number" id="load" value="3000">
+                    <button type="button" id="loadLockBtn" class="lock-btn" onclick="toggleFieldLock('load')" title="Lock Load">🔓</button>
+                </div>
+            </div>
+            <div class="input-card">
+                <label>🔘 BALL DIA (mm)</label>
+                <div class="input-with-cam">
+                    <input type="number" id="ball" value="10">
+                    <button type="button" id="ballLockBtn" class="lock-btn" onclick="toggleFieldLock('ball')" title="Lock Ball">🔓</button>
+                </div>
+            </div>
+        </div>
+        <div class="grid-container" style="grid-template-columns: repeat(3, 1fr);" id="gridRow2">
+            <div class="input-card">
+                <label>📏 D1 (mm)</label>
+                <div class="input-with-cam">
+                    <input type="number" step="0.01" id="d1">
+                    <button type="button" class="cam-btn" onclick="openCameraModal('d1')" title="Measure D1 with camera">📷</button>
+                </div>
+                <div class="res-val">HB1: <span id="h1_val">0</span></div>
+            </div>
+            <div class="input-card">
+                <label>📏 D2 (mm)</label>
+                <div class="input-with-cam">
+                    <input type="number" step="0.01" id="d2">
+                    <button type="button" class="cam-btn" onclick="openCameraModal('d2')" title="Measure D2 with camera">📷</button>
+                </div>
+                <div class="res-val">HB2: <span id="h2_val">0</span></div>
+            </div>
+            <div class="input-card">
+                <label>📏 D3 (mm)</label>
+                <div class="input-with-cam">
+                    <input type="number" step="0.01" id="d3">
+                    <button type="button" class="cam-btn" onclick="openCameraModal('d3')" title="Measure D3 with camera">📷</button>
+                </div>
+                <div class="res-val">HB3: <span id="h3_val">0</span></div>
+            </div>
+        </div>
+    </div>
+    <div id="buttonRow" class="btn-row">
+        <button id="saveBtn" onclick="handleSaveOrUpdate()">💾 SAVE RECORD</button>
+        <button onclick="showDataOnly()">📊 VIEW HISTORY</button>
+        <button onclick="openCopyModal()">📋 COPY FIELDS</button>
+        <button id="clearAllBtn" onclick="clearAllData()">🗑️ DELETE ALL</button>
+    </div>
+    <div class="table-container">
+        <table id="dataTable" style="display:none">
+            <thead>
+                <tr>
+                    <th>SERIAL</th><th>DATE</th><th>LOAD</th><th>BALL</th>
+                    <th>D1</th><th>HB1</th><th>D2</th><th>HB2</th>
+                    <th>D3</th><th>HB3</th><th>AVG HB</th><th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div class="footer">Developed by NIRAJ KUMAR</div>
+</div>
+
+<div id="cameraModal">
+    <div class="cam-modal-inner">
+        <div class="cam-modal-head">
+            <h3>📷 Measure <span id="camTargetLabel">D1</span></h3>
+            <div class="cam-head-actions">
+                <button type="button" id="bcToggleBtn" class="bc-head-btn" onclick="toggleBCPanel()" title="Brightness / Contrast">☀</button>
+                <button class="cam-close" onclick="closeCameraModal()" title="Close">✕</button>
+            </div>
+        </div>
+
+        <div class="cam-body">
+            <div class="cam-wrap" id="camWrap">
+                <video id="video" playsinline muted autoplay></video>
+                <canvas id="view"></canvas>
+                <div id="camHint">Camera starting…</div>
+                <div id="zoomIndicator">1x</div>
+
+                <div id="bcPanel" class="bc-panel">
+                    <div class="bc-panel-title">☀ Brightness / Contrast</div>
+                    <div class="bc-panel-row">
+                        <label for="brightRange">☀</label>
+                        <input type="range" id="brightRange" class="bc-range" min="50" max="200" step="1" value="100">
+                        <span class="bc-panel-val" id="brightVal">100%</span>
+                    </div>
+                    <div class="bc-panel-row">
+                        <label for="contrastRange">◐</label>
+                        <input type="range" id="contrastRange" class="bc-range" min="50" max="200" step="1" value="100">
+                        <span class="bc-panel-val" id="contrastVal">100%</span>
+                    </div>
+                    <button type="button" id="btnResetBC" class="bc-panel-reset" title="Reset brightness & contrast">↺ Reset</button>
+                </div>
+
+                <div id="camTapHint" class="cam-tap-hint"></div>
+                <div id="camDistLabel" class="cam-dist-label"></div>
+
+                <button type="button" id="ftToggleBtn" class="ft-toggle-btn" onclick="toggleFineTune()" title="Fine-tune points">⚙</button>
+
+                <div id="camPairActions" class="cam-pair-actions">
+                    <div id="camFineTune">
+                        <div class="ft-group">
+                            <span class="ft-label">Pt</span>
+                            <button type="button" class="ft-btn ft-pt-btn active" onclick="setActivePoint(0)">1</button>
+                            <button type="button" class="ft-btn ft-pt-btn" onclick="setActivePoint(1)">2</button>
+                        </div>
+                        <div class="ft-dpad">
+                            <button type="button" class="ft-arrow" onclick="nudgePoint(-1,0)" title="Left">◀</button>
+                            <button type="button" class="ft-arrow" onclick="nudgePoint(0,-1)" title="Up">▲</button>
+                            <button type="button" class="ft-arrow" onclick="nudgePoint(0,1)" title="Down">▼</button>
+                            <button type="button" class="ft-arrow" onclick="nudgePoint(1,0)" title="Right">▶</button>
+                        </div>
+                        <div class="ft-group">
+                            <span class="ft-label">Step</span>
+                            <button type="button" class="ft-btn ft-step-btn active" onclick="setNudgeStep(1)">1</button>
+                            <button type="button" class="ft-btn ft-step-btn" onclick="setNudgeStep(3)">3</button>
+                            <button type="button" class="ft-btn ft-step-btn" onclick="setNudgeStep(10)">10</button>
+                        </div>
+                    </div>
+                    <div class="pa-buttons">
+                        <button id="btnPairNext" class="pair-next" onclick="pairActionNext()">➕ Next</button>
+                        <button id="btnPairDone" class="pair-done" onclick="pairActionDone()">✓ Done</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cam-controls">
+                <div class="cam-row">
+                    <button id="btnStartCam" class="cam-primary">▶ Start</button>
+                    <button id="btnStopCam" class="cam-ghost">■ Stop</button>
+                    <button id="btnFlipCam" class="cam-icon" title="Flip camera">🔄</button>
+                </div>
+                <div class="cam-row cam-zoom-row">
+                    <button id="btnZoom1x" class="cam-mini zoom-on">1x</button>
+                    <button id="btnZoom2x" class="cam-mini">2x</button>
+                    <button id="btnZoom4x" class="cam-mini">4x</button>
+                    <button id="btnZoom8x" class="cam-mini">8x</button>
+                    <button id="btnZoom16x" class="cam-mini">16x</button>
+                </div>
+                <div class="cam-row">
+                    <button id="btnMeasure" class="cam-primary cam-measure-btn">📷 Measure <span id="btnMeasureTarget">D1</span></button>
+                    <button id="btnAutoMode" class="cam-auto-btn" onclick="toggleAutoMode()" title="Auto-detect: tap center of indentation">🤖 Auto</button>
+                    <button id="btnCancelSel" class="cam-ghost">✕ Clear</button>
+                </div>
+                <div class="cam-calib-box">
+                    <div class="cam-calib-row">
+                        <label>Ref (mm)</label>
+                        <input id="refLen" type="number" step="0.001" min="0.001" value="10">
+                        <button id="btnCalibrate" class="cam-primary">🎯 Calibrate</button>
+                        <button id="btnResetCalib" class="cam-ghost" title="Reset calibration">↺</button>
+                    </div>
+                    <div class="cam-calib-info">
+                        <span id="calibBadge">Calibration: Not Done</span>
+                    </div>
+                </div>
+                <div id="camStatusText" class="cam-status">
+                    Ref length input karein → Calibrate dabayein → sample camera ke saamne rakhein → Measure dabayein → dono edges par tap karein.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toastMsg">✅ DATA SAVED!</div>
+<div class="history-controls" id="historyControls">
+    <button id="syncBtn" onclick="syncToGoogleSheet()">☁️ SYNC TO CLOUD</button>
+    <button id="backToUIBtn" onclick="showUIOnly()">◀ Back to UI</button>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMVnLeMroVTxssvTonMJWG1M5kLDZ7H-b3AeZJijFpEuGhHs-yVNv0GbMyA7X39SnP/exec";
+let storage = JSON.parse(localStorage.getItem("hardness_records")) || [];
+let editIndex = null;
+let serialAutoMode = false;
+
+const $ = id => document.getElementById(id);
+
+let camStream=null, camRunning=false, camStarting=false, camFrozen=false, camFrozenImage=null;
+let camMode='idle';
+let camPoints=[];
+let camPixelsPerMM=null, camKnownLength=0, camSelectionToken=0, camFacingMode='environment';
+let camZoomFactor=1, camFrozenZoom=1, camTargetField=null, camAutoCloseTimer=null;
+let camFirstDistanceMM=null;
+let camPairDistMM=null;
+let camActivePointIdx=1;
+let camNudgeStep=1;
+let camDragIdx=null;
+
+/* ✅ Semi-auto state */
+let camAutoMode=false;
+let camAutoCircle=null; // {cx, cy, r, mm}
+
+let camBrightness=100, camContrast=100;
+
+const CAM_ZOOM_LEVELS=[1,2,4,8,16];
+const LS_CAL='bhn_cam_pixels_per_mm';
+
+const camVideo=document.getElementById('video');
+const camCanvas=document.getElementById('view');
+const camCtx=camCanvas ? camCanvas.getContext('2d') : null;
+
+function toggleSerialAuto(){ serialAutoMode=!serialAutoMode; updateSerialBtnUI(); showToast(serialAutoMode?'🟢 AUTO-INCREMENT ON':'⚪ AUTO-INCREMENT OFF'); }
+function updateSerialBtnUI(){ const b=$('serialToggleBtn'); if(!b) return; b.classList.toggle('auto-on',serialAutoMode); b.title=serialAutoMode?'Auto-increment ON':'Auto-increment OFF'; }
+function incrementSerialValue(){
+    const inp=$('serial'); if(!inp) return false;
+    const v=inp.value.trim(); if(!v) return false;
+    const m=v.match(/^(.*?)(\d+)(\D*)$/); if(!m) return false;
+    inp.value=m[1]+String(parseInt(m[2],10)+1).padStart(m[2].length,'0')+m[3];
+    return true;
+}
+
+function toggleFieldLock(fieldId){
+    const inp=$(fieldId);
+    const btn=$(fieldId+'LockBtn');
+    if(!inp||!btn) return;
+    const isLocked=inp.dataset.locked==='true';
+    if(isLocked){
+        inp.dataset.locked='false';
+        inp.readOnly=false;
+        inp.style.opacity='1';
+        btn.textContent='🔓';
+        btn.classList.remove('locked');
+        btn.title='Lock '+fieldId;
+        showToast('🔓 '+fieldId.toUpperCase()+' unlocked');
+    } else {
+        inp.dataset.locked='true';
+        inp.readOnly=true;
+        inp.style.opacity='0.6';
+        btn.textContent='🔒';
+        btn.classList.add('locked');
+        btn.title='Unlock '+fieldId;
+        showToast('🔒 '+fieldId.toUpperCase()+' locked');
+    }
+}
+
+function setupEnterNavigation(){
+    const s=$('serial'), d1=$('d1'), d2=$('d2'), d3=$('d3');
+    const move=n=>{ if(n){ n.focus(); n.select(); } };
+    s.addEventListener('keypress',e=>{ if(e.key==='Enter'){ e.preventDefault(); move(d1);} });
+    d1.addEventListener('keypress',e=>{ if(e.key==='Enter'){ e.preventDefault(); move(d2);} });
+    d2.addEventListener('keypress',e=>{ if(e.key==='Enter'){ e.preventDefault(); move(d3);} });
+    d3.addEventListener('keypress',e=>{ if(e.key==='Enter'){ e.preventDefault(); handleSaveOrUpdate(); setTimeout(()=>{ const ns=$('serial'); ns.focus(); ns.setSelectionRange(ns.value.length,ns.value.length); },50);} });
+}
+
+function checkLogin(){
+    const user=$('userInput').value, pass=$('passInput').value;
+    const storedID=localStorage.getItem("appID")||"admin";
+    const storedPass=localStorage.getItem("appPass")||"1234";
+    if((user==="NIRAJ KUMAR"&&pass==="NIRAJ KUMAR")||(user===storedID&&pass===storedPass)){
+        $('loginOverlay').style.display='none'; initApp();
+    } else {
+        $('errorMsg').style.display='block';
+        setTimeout(()=>$('errorMsg').style.display='none',2000);
+    }
+}
+function openSettings(){ $('settingsPanel').style.display='block'; }
+function closeSettings(){ $('settingsPanel').style.display='none'; }
+function saveNewPass(){
+    const id=$('newID').value.trim(), p=$('newPass').value.trim();
+    if(id&&p){ localStorage.setItem("appID",id); localStorage.setItem("appPass",p); alert("Credentials updated! Restart session to apply."); closeSettings(); }
+    else alert("Enter both fields");
+}
+
+function calcHB(load,ballDia,indentDia){
+    const P=parseFloat(load), D=parseFloat(ballDia), d=parseFloat(indentDia);
+    if(!P||!D||!d||d>=D) return 0;
+    return (2*P)/(Math.PI*D*(D-Math.sqrt(D*D-d*d)));
+}
+function recalcAllFields(){
+    const load=$("load").value, ball=$("ball").value;
+    ['d1','d2','d3'].forEach((id,i)=>{
+        const val=$(id).value;
+        const raw=val?calcHB(load,ball,val):0;
+        $(`h${i+1}_val`).innerText = raw>0 ? Math.round(raw).toString() : "0";
+    });
+}
+function getCurrentAvgHB(){
+    const hb1=parseFloat($("h1_val").innerText), hb2=parseFloat($("h2_val").innerText), hb3=parseFloat($("h3_val").innerText);
+    const valid=[hb1,hb2,hb3].filter(v=>v>0);
+    return valid.length?(valid.reduce((a,b)=>a+b,0)/valid.length).toFixed(2):"0.00";
+}
+
+function addEditCardBorder(){ document.querySelectorAll('.input-card').forEach(c=>c.classList.add('edit-card-border')); }
+function removeEditCardBorder(){ document.querySelectorAll('.input-card').forEach(c=>c.classList.remove('edit-card-border')); }
+function startEdit(index){
+    if($('dataTable').style.display==='table') showUIOnly();
+    const r=storage[index]; if(!r) return;
+    editIndex=index;
+    $('serial').value=r.serial||"";
+    $('date').value=r.date||"";
+    $('load').value=r.load||"3000";
+    $('ball').value=r.ball||"10";
+    $('d1').value=r.d1||"";
+    $('d2').value=r.d2||"";
+    $('d3').value=r.d3||"";
+    recalcAllFields();
+    $('saveBtn').innerHTML="🔄 UPDATE RECORD";
+    addEditCardBorder();
+    showToast("✏️ Editing: "+r.serial);
+}
+function cancelEditMode(){
+    if(editIndex!==null){
+        editIndex=null;
+        $('saveBtn').innerHTML="💾 SAVE RECORD";
+        removeEditCardBorder(); clearDiametersOnly(); recalcAllFields();
+        showToast("✏️ Edit cancelled");
+    }
+}
+function clearDiametersOnly(){ $('d1').value=""; $('d2').value=""; $('d3').value=""; }
+function clearInputFieldsForNew(){ $('date').value=new Date().toISOString().split('T')[0]; clearDiametersOnly(); recalcAllFields(); }
+
+function saveData(){
+    const serial=$("serial").value.trim();
+    if(!serial){ showToast("⚠️ Serial required!"); return; }
+    const loadVal=$("load").value, ballVal=$("ball").value;
+    const d1Val=$("d1").value, d2Val=$("d2").value, d3Val=$("d3").value;
+    const hb1=$("h1_val").innerText, hb2=$("h2_val").innerText, hb3=$("h3_val").innerText;
+    const avgHB=getCurrentAvgHB();
+    const newRecord={serial,date:$("date").value,load:loadVal,ball:ballVal,d1:d1Val,h1:hb1,d2:d2Val,h2:hb2,d3:d3Val,h3:hb3,avg:avgHB};
+    if(editIndex!==null){ storage[editIndex]=newRecord; showToast("✅ Updated!"); cancelEditMode(); }
+    else {
+        storage.push(newRecord); showToast("✅ Saved!");
+        clearInputFieldsForNew(); removeEditCardBorder();
+        if(serialAutoMode){ const ok=incrementSerialValue(); if(!ok) showToast("⚠️ Serial me number nahi mila"); }
+    }
+    persist();
+    if(editIndex===null) $('saveBtn').innerHTML="💾 SAVE RECORD";
+}
+function handleSaveOrUpdate(){ saveData(); }
+function deleteItem(idx){ if(confirm("Delete this record?")){ if(editIndex===idx) cancelEditMode(); storage.splice(idx,1); persist(); showToast("🗑️ Deleted"); } }
+function clearAllData(){
+    const p=prompt("⚠️ DELETE ALL RECORDS\nEnter password:");
+    if(p===null) return;
+    const stored=localStorage.getItem("appPass")||"1234";
+    if(p===stored||p==="NIRAJ KUMAR"){
+        storage=[]; if(editIndex!==null) cancelEditMode(); persist();
+        $('serial').value=""; $('date').value=new Date().toISOString().split('T')[0];
+        clearDiametersOnly(); removeEditCardBorder();
+        showToast("All cleared");
+    } else alert("❌ Incorrect password.");
+}
+
+function analyzeSerialGaps(){
+    const groups={};
+    storage.forEach(rec=>{
+        const raw=String(rec.serial||'').trim(); if(!raw) return;
+        const m=raw.match(/^(.*?)(\d+)(\D*)$/); if(!m) return;
+        const key=m[1]+'\u0001'+m[3];
+        if(!groups[key]) groups[key]={prefix:m[1],suffix:m[3],nums:[],padLen:m[2].length};
+        groups[key].nums.push(parseInt(m[2],10));
+        if(m[2].length>groups[key].padLen) groups[key].padLen=m[2].length;
+    });
+    const missing=[];
+    Object.values(groups).forEach(g=>{
+        g.nums.sort((a,b)=>a-b);
+        const set=new Set(g.nums);
+        for(let i=g.nums[0];i<=g.nums[g.nums.length-1];i++){
+            if(!set.has(i)) missing.push(g.prefix+String(i).padStart(g.padLen,'0')+g.suffix);
+        }
+    });
+    return {total:storage.length,missing};
+}
+
+function showSerialGapModal(analysis,onContinue){
+    const overlay=$('serialGapModal');
+    $('gapTotalEntries').textContent=analysis.total;
+    $('gapMissingCount').textContent=analysis.missing.length;
+    const listEl=$('gapList'); listEl.innerHTML='';
+    const MAX=60;
+    analysis.missing.slice(0,MAX).forEach((s,i)=>{
+        const c=document.createElement('span'); c.className='gap-chip'; c.textContent=s;
+        c.style.animationDelay=(i*0.02)+'s'; listEl.appendChild(c);
+    });
+    if(analysis.missing.length>MAX){
+        const e=document.createElement('span'); e.className='gap-chip extra';
+        e.textContent=`+${analysis.missing.length-MAX} more`; listEl.appendChild(e);
+    }
+    overlay.classList.add('open'); document.body.style.overflow='hidden';
+    const cancelBtn=$('gapCancelBtn'), continueBtn=$('gapContinueBtn');
+    function cleanup(){ overlay.classList.remove('open'); document.body.style.overflow=''; cancelBtn.onclick=null; continueBtn.onclick=null; document.removeEventListener('keydown',escH); }
+    function escH(ev){ if(ev.key==='Escape'){ cleanup(); showToast('❌ Sync cancelled'); } }
+    document.addEventListener('keydown',escH);
+    cancelBtn.onclick=()=>{ cleanup(); showToast('❌ Cancelled'); };
+    continueBtn.onclick=()=>{ cleanup(); onContinue(); };
+}
+
+function syncToGoogleSheet(){
+    if(storage.length===0){ alert("📭 No data to sync!"); return; }
+    const analysis=analyzeSerialGaps();
+    if(analysis.missing.length>0){ showSerialGapModal(analysis,()=>askSyncPasswordAndSend()); }
+    else askSyncPasswordAndSend();
+}
+function askSyncPasswordAndSend(){
+    const p=prompt("🔐 SYNC VERIFICATION\nEnter password:");
+    if(p===null) return;
+    const stored=localStorage.getItem("appPass")||"1234";
+    if(p!==stored&&p!=="NIRAJ KUMAR"){ alert("❌ Incorrect password."); return; }
+    sendSyncToCloud();
+}
+async function sendSyncToCloud(){
+    const btn=$('syncBtn'), orig=btn.innerHTML;
+    btn.innerHTML="⏳ SYNCING...";
+    try {
+        await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(storage)});
+        alert("✅ Sync request sent!");
+    } catch(e){ alert("❌ Sync error: "+e.message); }
+    btn.innerHTML=orig;
+}
+
+function sortSerialGrouped(a,b){
+    const extract=s=>{ const m=s.match(/^([A-Za-z]+)(\d+)([A-Za-z]*)$/); return m?{prefix:m[1],num:parseInt(m[2],10),suffix:m[3]||''}:{prefix:s,num:0,suffix:''}; };
+    const A=extract(a.serial), B=extract(b.serial);
+    if(A.prefix!==B.prefix) return A.prefix.localeCompare(B.prefix);
+    if(A.suffix===''&&B.suffix!=='') return -1;
+    if(A.suffix!==''&&B.suffix==='') return 1;
+    if(A.num!==B.num) return A.num-B.num;
+    return A.suffix.localeCompare(B.suffix);
+}
+function persist(){ storage.sort(sortSerialGrouped); localStorage.setItem("hardness_records",JSON.stringify(storage)); renderTable(); }
+function renderTable(){
+    const tb=$("tableBody"); if(!tb) return;
+    tb.innerHTML=storage.map((it,idx)=>`
+        <tr>
+            <td>${escapeHtml(it.serial)}</td><td>${escapeHtml(it.date)}</td>
+            <td>${escapeHtml(it.load)}</td><td>${escapeHtml(it.ball)}</td>
+            <td>${escapeHtml(it.d1)}</td><td>${escapeHtml(it.h1)}</td>
+            <td>${escapeHtml(it.d2)}</td><td>${escapeHtml(it.h2)}</td>
+            <td>${escapeHtml(it.d3)}</td><td>${escapeHtml(it.h3)}</td>
+            <td style="color:#22c55e;font-weight:bold">${escapeHtml(it.avg)}</td>
+            <td style="display:flex; gap:8px; justify-content:center;">
+                <button onclick="startEdit(${idx})" style="background:#3b82f6;border-radius:20px;padding:5px 12px;color:white;">✏️ Edit</button>
+                <button onclick="deleteItem(${idx})" style="background:#ef4444;border-radius:20px;padding:5px 12px;color:white;">🗑️</button>
+            </td>
+        </tr>
+    `).join("");
+}
+function escapeHtml(s){ return String(s||"").replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+function copySelectedFields(){
+    if(storage.length===0){ showToast("📭 No data!"); return; }
+    const sel=[]; document.querySelectorAll('#copyFieldsList .copy-field').forEach(cb=>{ if(cb.checked) sel.push(cb.value); });
+    if(sel.length===0){ showToast("❌ No field selected"); return; }
+    const km={serial:'serial',date:'date',load:'load',ball:'ball',d1:'d1',hb1:'h1',d2:'d2',hb2:'h2',d3:'d3',hb3:'h3',avg:'avg'};
+    const lm={serial:'Serial',date:'Date',load:'Load',ball:'Ball',d1:'D1',hb1:'HB1',d2:'D2',hb2:'HB2',d3:'D3',hb3:'HB3',avg:'AVG HB'};
+    const lines=storage.map(r=>sel.map(f=>String(r[km[f]]??"")).join("\t"));
+    const hdr=$('copyHeaderCheckbox').checked;
+    const text=hdr?sel.map(f=>lm[f]).join("\t")+"\n"+lines.join("\n"):lines.join("\n");
+    navigator.clipboard.writeText(text).then(()=>{ showToast(`📋 Copied ${storage.length}×${sel.length}`); closeCopyModal(); }).catch(()=>alert("Copy failed"));
+}
+
+function showDataOnly(){ if(editIndex!==null) cancelEditMode(); $('mainHeader').style.display='none'; $('inputGrids').style.display='none'; $('buttonRow').style.display='none'; $('settingsBtn').style.display='none'; $('dataTable').style.display='table'; $('historyControls').style.display='flex'; }
+function showUIOnly(){ $('mainHeader').style.display='block'; $('inputGrids').style.display='block'; $('buttonRow').style.display='flex'; $('settingsBtn').style.display='block'; $('dataTable').style.display='none'; $('historyControls').style.display='none'; }
+function openCopyModal(){ $('copyModal').style.display='block'; }
+function closeCopyModal(){ $('copyModal').style.display='none'; }
+function showToast(msg){ const t=$('toastMsg'); t.innerText=msg; t.style.display='block'; clearTimeout(t._timer); t._timer=setTimeout(()=>t.style.display='none',2500); }
+
+function setCamStatus(msg,type){ const el=$('camStatusText'); if(!el) return; el.textContent=msg; el.className='cam-status'+(type?' '+type:''); }
+function updateZoomUI(){
+    CAM_ZOOM_LEVELS.forEach(z=>{ const b=$('btnZoom'+z+'x'); if(b) b.classList.toggle('zoom-on',camZoomFactor===z); });
+    const ind=$('zoomIndicator'); if(ind){ ind.style.display=camZoomFactor>1?'block':'none'; ind.textContent=camZoomFactor+'x'; }
+    updateCalibUI();
+}
+function setZoom(z){
+    if(!camRunning){ showToast('Pehle camera start karein.'); return; }
+    if(!CAM_ZOOM_LEVELS.includes(z)) return;
+    camZoomFactor=z; updateZoomUI();
+    setCamStatus(camZoomFactor>1?`Zoom ${z}x ON`:'Zoom 1x (normal)','');
+}
+function drawVideoFrame(){
+    if(!camCtx) return;
+    if(camZoomFactor>1){
+        const vw=camVideo.videoWidth, vh=camVideo.videoHeight;
+        const cw=vw/camZoomFactor, ch=vh/camZoomFactor;
+        const cx=(vw-cw)/2, cy=(vh-ch)/2;
+        camCtx.drawImage(camVideo,cx,cy,cw,ch,0,0,camCanvas.width,camCanvas.height);
+    } else camCtx.drawImage(camVideo,0,0,camCanvas.width,camCanvas.height);
+}
+function tick(){
+    if(!camRunning) return;
+    if(!camFrozen&&camVideo.readyState>=2&&camVideo.videoWidth){
+        if(camCanvas.width!==camVideo.videoWidth||camCanvas.height!==camVideo.videoHeight){
+            camCanvas.width=camVideo.videoWidth; camCanvas.height=camVideo.videoHeight;
+        }
+        drawVideoFrame();
+    }
+    requestAnimationFrame(tick);
+}
+
+async function startCamera(){
+    if(camRunning||camStarting) return;
+    if(!window.isSecureContext){ setCamStatus('Camera needs HTTPS or localhost (file:// par kaam nahi karega).','error'); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setCamStatus('Camera API unavailable.','error'); return; }
+    camStarting=true; setCamStatus('Camera starting…','');
+
+    const constraintSets = [
+        { audio:false, video:{ facingMode:{ideal:camFacingMode}, width:{ideal:1280}, height:{ideal:720} } },
+        { audio:false, video:{ width:{ideal:1280}, height:{ideal:720} } },
+        { audio:false, video:true },
+        { audio:false, video:{ facingMode:camFacingMode } }
+    ];
+
+    let lastErr = null;
+    for (const constraints of constraintSets){
+        try {
+            camStream = await navigator.mediaDevices.getUserMedia(constraints);
+            if (camStream) break;
+        } catch(err){
+            lastErr = err;
+            if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) break;
+        }
+    }
+
+    try {
+        if (!camStream) throw (lastErr || new Error('No camera found'));
+        camVideo.srcObject = camStream;
+        camVideo.setAttribute('playsinline','');
+        camVideo.muted = true;
+        await camVideo.play();
+        camRunning = true; camFrozen = false; camFrozenImage = null; camPoints = [];
+        camAutoCircle = null;
+        $('camWrap').classList.add('live');
+        tick();
+        setCamStatus('Camera ready. "Measure" dabayein.','ok');
+        showToast('📷 Camera ready');
+    } catch(err){
+        let msg = err && err.message ? err.message : 'Camera error';
+        if (err && err.name === 'NotAllowedError') msg = 'Permission denied — browser me camera allow karein.';
+        if (err && err.name === 'NotFoundError') msg = 'Koi camera nahi mila — laptop webcam connect/on karein.';
+        if (err && err.name === 'NotReadableError') msg = 'Camera busy hai — dusri app (Zoom/Meet/Teams) band karein.';
+        setCamStatus('Error: ' + msg, 'error');
+        showToast('Camera error');
+    } finally { camStarting = false; }
+}
+
+function stopCamera(){
+    camRunning=false; camFrozen=false; camFrozenImage=null; camPoints=[];
+    camMode='idle'; camFirstDistanceMM=null; camPairDistMM=null; camDragIdx=null;
+    camAutoCircle=null;
+    hidePairActions(); updateTapHint(null); document.body.classList.remove('cam-selecting');
+    const bcp=$('bcPanel'); if(bcp) bcp.classList.remove('open');
+    const bcb=$('bcToggleBtn'); if(bcb) bcb.classList.remove('active');
+    if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+    if(camVideo) camVideo.srcObject=null;
+    if(camCanvas){ camCanvas.width=0; camCanvas.height=0; }
+    $('camWrap').classList.remove('live');
+    const hint=$('camHint'); if(hint) hint.textContent='Camera band hai — "Start" dabayein';
+    const ind=$('zoomIndicator'); if(ind) ind.style.display='none';
+    setCamStatus('Camera stopped.','');
+}
+async function flipCamera(){
+    if(!camRunning){ showToast('Camera start karein.'); return; }
+    camFacingMode=camFacingMode==='environment'?'user':'environment';
+    stopCamera(); await startCamera();
+}
+function freezeFrame(){
+    if(!camRunning||!camVideo.videoWidth){ showToast('Camera start karein.'); return false; }
+    camFrozenImage=document.createElement('canvas');
+    camFrozenImage.width=camCanvas.width; camFrozenImage.height=camCanvas.height;
+    camFrozenImage.getContext('2d').drawImage(camCanvas,0,0);
+    camFrozen=true; camFrozenZoom=camZoomFactor; camPoints=[];
+    camAutoCircle=null;
+    render();
+    return true;
+}
+
+function applyCamFilters(){
+    if(!camCanvas) return;
+    camCanvas.style.filter=`brightness(${camBrightness}%) contrast(${camContrast}%)`;
+}
+function setBrightness(v){
+    camBrightness=Math.max(50,Math.min(200,parseInt(v,10)||100));
+    const el=$('brightVal'); if(el) el.textContent=camBrightness+'%';
+    applyCamFilters();
+}
+function setContrast(v){
+    camContrast=Math.max(50,Math.min(200,parseInt(v,10)||100));
+    const el=$('contrastVal'); if(el) el.textContent=camContrast+'%';
+    applyCamFilters();
+}
+function resetCamFilters(){
+    const b=$('brightRange'), c=$('contrastRange');
+    if(b) b.value=100; if(c) c.value=100;
+    setBrightness(100); setContrast(100);
+}
+function toggleBCPanel(){
+    const p=$('bcPanel'), b=$('bcToggleBtn');
+    if(!p||!b) return;
+    const isOpen = p.classList.toggle('open');
+    b.classList.toggle('active', isOpen);
+}
+
+function updateDistLabel(text){
+    const el=$('camDistLabel');
+    if(!el) return;
+    if(text && String(text).length){
+        el.textContent=text;
+        el.classList.add('show');
+    } else {
+        el.textContent='';
+        el.classList.remove('show');
+    }
+}
+function updateTapHint(text){
+    const el=$('camTapHint');
+    if(!el) return;
+    if(text && String(text).length){
+        el.textContent=text;
+        el.style.display='block';
+    } else {
+        el.textContent='';
+        el.style.display='none';
+    }
+}
+
+/* ✅ SEMI-AUTO: radial-scan indentation detection + circle fit */
+function detectIndentation(cx, cy){
+    if(!camFrozenImage) return null;
+    const W=camCanvas.width, H=camCanvas.height;
+    if(!W||!H) return null;
+
+    let imgData;
+    try {
+        imgData=camFrozenImage.getContext('2d').getImageData(0,0,W,H);
+    } catch(e){
+        console.warn('getImageData failed:',e);
+        return null;
+    }
+    const data=imgData.data;
+    const grayAt=(x,y)=>{
+        if(x<0||x>=W||y<0||y>=H) return -1;
+        const i=(y*W+x)*4;
+        return 0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+    };
+
+    const numRays=72;
+    const maxRadius=Math.min(W,H)*0.45;
+    const points=[];
+
+    for(let a=0; a<numRays; a++){
+        const angle=(a/numRays)*Math.PI*2;
+        const cos=Math.cos(angle), sin=Math.sin(angle);
+
+        let maxGrad=0, edgeR=0;
+        let prevG=grayAt(Math.round(cx),Math.round(cy));
+        if(prevG<0) continue;
+
+        for(let r=2; r<maxRadius; r++){
+            const x=Math.round(cx+cos*r);
+            const y=Math.round(cy+sin*r);
+            if(x<1||x>=W-1||y<1||y>=H-1) break;
+            const g=grayAt(x,y);
+            if(g<0) break;
+            const grad=Math.abs(g-prevG);
+            if(grad>maxGrad){ maxGrad=grad; edgeR=r; }
+            prevG=g;
+        }
+
+        if(edgeR>5 && maxGrad>12){
+            points.push({ x:cx+cos*edgeR, y:cy+sin*edgeR });
+        }
+    }
+
+    if(points.length<10) return null;
+
+    /* Least-squares circle fit (Kasa) */
+    let Sx=0,Sy=0,Sxx=0,Syy=0,Sxy=0,Sxz=0,Syz=0,Sz=0;
+    const N=points.length;
+    for(const p of points){
+        const x=p.x, y=p.y;
+        const xx=x*x, yy=y*y;
+        const z=xx+yy;
+        Sx+=x; Sy+=y;
+        Sxx+=xx; Syy+=yy; Sxy+=x*y;
+        Sxz+=x*z; Syz+=y*z; Sz+=z;
+    }
+    const a11=Sxx,a12=Sxy,a13=Sx;
+    const a21=Sxy,a22=Syy,a23=Sy;
+    const a31=Sx, a32=Sy, a33=N;
+    const b1=-Sxz, b2=-Syz, b3=-Sz;
+
+    const det=a11*(a22*a33-a23*a32) - a12*(a21*a33-a23*a31) + a13*(a21*a32-a22*a31);
+    if(Math.abs(det)<1e-8) return null;
+
+    const dD=b1*(a22*a33-a23*a32) - a12*(b2*a33-a23*b3) + a13*(b2*a32-a22*b3);
+    const dE=a11*(b2*a33-a23*b3) - b1*(a21*a33-a23*a31) + a13*(a21*b3-b2*a31);
+    const dF=a11*(a22*b3-b2*a32) - a12*(a21*b3-b2*a31) + b1*(a21*a32-a22*a31);
+
+    const D=dD/det, E=dE/det, F=dF/det;
+    const fitCx=-D/2, fitCy=-E/2;
+    const rad2=fitCx*fitCx + fitCy*fitCy - F;
+    if(rad2<=0) return null;
+    const fitR=Math.sqrt(rad2);
+    if(!isFinite(fitR) || fitR<5 || fitR>maxRadius) return null;
+
+    return { cx:fitCx, cy:fitCy, r:fitR };
+}
+
+function toggleAutoMode(){
+    camAutoMode=!camAutoMode;
+    const btn=$('btnAutoMode');
+    if(btn) btn.classList.toggle('auto-on', camAutoMode);
+
+    /* Clear any partial selection */
+    if(camPoints.length>0 || camAutoCircle){
+        camPoints=[]; camAutoCircle=null;
+        hidePairActions();
+        render();
+    }
+
+    if(camAutoMode){
+        showToast('🤖 AUTO-ON: Tap center of indentation');
+        if(camFrozen && (camMode==='measure'||camMode==='measure-second')){
+            updateTapHint('🤖 Tap center of indentation');
+            setCamStatus('Auto-detect: tap center of indentation','auto');
+        }
+    } else {
+        showToast('👆 MANUAL: Tap 2 edges');
+        if(camFrozen && (camMode==='measure'||camMode==='measure-second')){
+            updateTapHint(`Measure ${camTargetField?camTargetField.toUpperCase():''} — tap 2 edges`);
+            setCamStatus(`Tap 2 edges of ${camTargetField?camTargetField.toUpperCase():''}`,'');
+        }
+    }
+}
+
+function render(){
+    if(!camFrozenImage||!camCtx) return;
+    camCtx.drawImage(camFrozenImage,0,0);
+
+    /* ✅ Auto-detected circle overlay */
+    if(camAutoCircle){
+        const c=camAutoCircle;
+        camCtx.beginPath();
+        camCtx.arc(c.cx,c.cy,c.r,0,Math.PI*2);
+        camCtx.strokeStyle='#fbbf24';
+        camCtx.lineWidth=Math.max(3,camCanvas.width/400);
+        camCtx.setLineDash([10,6]);
+        camCtx.stroke();
+        camCtx.setLineDash([]);
+
+        camCtx.beginPath();
+        camCtx.arc(c.cx,c.cy,Math.max(4,camCanvas.width/200),0,Math.PI*2);
+        camCtx.fillStyle='#fbbf24';
+        camCtx.fill();
+
+        updateDistLabel(`Ø ${c.mm.toFixed(3)} mm`);
+        updateTapHint(null);
+        return;
+    }
+
+    if(camPoints.length===1){
+        const p=camPoints[0];
+        const radius=Math.max(7,camCanvas.width/150);
+        camCtx.beginPath();
+        camCtx.arc(p.x,p.y,radius,0,Math.PI*2);
+        camCtx.fillStyle='#00ff9d';
+        camCtx.fill();
+        camCtx.lineWidth=Math.max(2,radius*0.25);
+        camCtx.strokeStyle='#04281a';
+        camCtx.stroke();
+    }
+
+    if(camPoints.length===2){
+        const [a,b]=camPoints;
+        camCtx.beginPath();
+        camCtx.moveTo(a.x,a.y);
+        camCtx.lineTo(b.x,b.y);
+        camCtx.strokeStyle='#00ff9d';
+        camCtx.lineWidth=Math.max(3,camCanvas.width/400);
+        camCtx.shadowColor='rgba(0,255,157,0.65)';
+        camCtx.shadowBlur=6;
+        camCtx.stroke();
+        camCtx.shadowBlur=0;
+
+        const distPx=Math.hypot(b.x-a.x,b.y-a.y);
+        let label=distPx.toFixed(1)+' px';
+        if(camPixelsPerMM) label+=' • '+(distPx/(camPixelsPerMM*camFrozenZoom)).toFixed(3)+' mm';
+        updateDistLabel(label);
+    } else {
+        updateDistLabel(null);
+    }
+
+    let hintTxt=null;
+    if(camPoints.length<2){
+        if(camMode==='calibrate') hintTxt='Calibration — reference ke dono kinaron par tap karein';
+        else if(camMode==='measure') hintTxt=camAutoMode?'🤖 Tap center of indentation':`Measure ${camTargetField?camTargetField.toUpperCase():''} — tap 2 edges`;
+        else if(camMode==='measure-second') hintTxt=camAutoMode?'🤖 Tap center of indentation':`2nd ${camTargetField?camTargetField.toUpperCase():''} — tap 2 edges`;
+    }
+    updateTapHint(hintTxt);
+}
+
+function getPos(ev){
+    const r=camCanvas.getBoundingClientRect();
+    const bw=r.width||1, bh=r.height||1;
+    const cw=camCanvas.width||1, ch=camCanvas.height||1;
+    const s=Math.max(bw/cw, bh/ch)||1;
+    const offX=(bw-cw*s)/2;
+    const offY=(bh-ch*s)/2;
+    return {
+        x:(ev.clientX-r.left-offX)/s,
+        y:(ev.clientY-r.top-offY)/s
+    };
+}
+
+function setActivePoint(idx){
+    if(idx!==0&&idx!==1) return;
+    camActivePointIdx=idx;
+    document.querySelectorAll('.ft-pt-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+    render();
+}
+function setNudgeStep(px){
+    camNudgeStep=px;
+    const steps=[1,3,10];
+    document.querySelectorAll('.ft-step-btn').forEach((b,i)=>b.classList.toggle('active',steps[i]===px));
+}
+function nudgePoint(dx,dy){
+    if(camPoints.length!==2) return;
+    const p=camPoints[camActivePointIdx]; if(!p) return;
+    p.x=Math.max(0,Math.min(camCanvas.width-1, p.x+dx*camNudgeStep));
+    p.y=Math.max(0,Math.min(camCanvas.height-1, p.y+dy*camNudgeStep));
+    recalcPairDistance();
+}
+function recalcPairDistance(){
+    if(camPoints.length!==2) return;
+    const distPx=Math.hypot(camPoints[1].x-camPoints[0].x, camPoints[1].y-camPoints[0].y);
+    camPairDistMM = camPixelsPerMM ? distPx/(camPixelsPerMM*camFrozenZoom) : null;
+    render();
+    updatePairActionsLabel();
+    updateStatusForPair();
+}
+function updatePairActionsLabel(){
+    const btn=$('btnPairDone'); if(!btn) return;
+    if(camMode==='calibrate'){
+        if(camPoints.length===2){
+            const distPx=Math.hypot(camPoints[1].x-camPoints[0].x, camPoints[1].y-camPoints[0].y);
+            btn.textContent=`✓ Apply (${distPx.toFixed(0)} px)`;
+        } else {
+            btn.textContent='✓ Apply Calibration';
+        }
+        return;
+    }
+    if(camPairDistMM===null) return;
+    if(camMode==='measure'){
+        btn.textContent=`✓ Done (${camPairDistMM.toFixed(3)})`;
+    } else if(camMode==='measure-second' && camFirstDistanceMM!==null){
+        const avg=(camFirstDistanceMM+camPairDistMM)/2;
+        btn.textContent=`✓ Avg ${avg.toFixed(3)}`;
+    }
+}
+function updateStatusForPair(){
+    if(camMode==='calibrate'){
+        if(camPoints.length!==2) return;
+        const distPx=Math.hypot(camPoints[1].x-camPoints[0].x, camPoints[1].y-camPoints[0].y);
+        setCamStatus(`Ref: ${distPx.toFixed(1)} px = ${camKnownLength} mm — ⚙ se adjust karein, phir Apply dabayein`,'ok');
+        return;
+    }
+    if(camPairDistMM===null) return;
+    if(camMode==='measure'){
+        setCamStatus(`1st: ${camPairDistMM.toFixed(3)} mm — ⚙ se fine-tune karein, phir Done/Next`,'ok');
+    } else if(camMode==='measure-second' && camFirstDistanceMM!==null){
+        const avg=(camFirstDistanceMM+camPairDistMM)/2;
+        setCamStatus(`1st: ${camFirstDistanceMM.toFixed(3)} • 2nd: ${camPairDistMM.toFixed(3)} • Avg: ${avg.toFixed(3)} mm`,'ok');
+    }
+}
+
+function showPairActions(){
+    $('camPairActions').classList.add('show');
+    const nextBtn=$('btnPairNext');
+    const doneBtn=$('btnPairDone');
+
+    /* ✅ Auto mode: Retry + Accept (no fine-tune, no 2nd measurement) */
+    if(camAutoCircle){
+        $('ftToggleBtn').classList.remove('show');
+        $('camFineTune').classList.remove('open');
+        nextBtn.style.display='';
+        nextBtn.textContent='🔄 Retry';
+        nextBtn.className='pair-retry';
+        doneBtn.textContent=`✓ Accept (${camAutoCircle.mm.toFixed(3)})`;
+        doneBtn.className='pair-done';
+        return;
+    }
+
+    /* Manual 2-tap mode */
+    $('ftToggleBtn').classList.add('show');
+    $('camFineTune').classList.remove('open');
+    $('ftToggleBtn').classList.remove('active');
+    nextBtn.style.display=(camMode==='measure')?'':'none';
+    nextBtn.textContent='➕ Next';
+    nextBtn.className='pair-next';
+    updatePairActionsLabel();
+}
+function hidePairActions(){
+    $('camPairActions').classList.remove('show');
+    $('ftToggleBtn').classList.remove('show');
+    $('camFineTune').classList.remove('open');
+    $('ftToggleBtn').classList.remove('active');
+    updateDistLabel(null);
+    updateTapHint(null);
+}
+function toggleFineTune(){
+    const ft=$('camFineTune'), btn=$('ftToggleBtn');
+    if(!ft||!btn) return;
+    ft.classList.toggle('open');
+    btn.classList.toggle('active', ft.classList.contains('open'));
+}
+function pairActionNext(){
+    /* ✅ Auto mode: Retry */
+    if(camAutoCircle){
+        camAutoCircle=null;
+        camPoints=[];
+        hidePairActions();
+        render();
+        updateTapHint('🤖 Tap center of indentation');
+        setCamStatus('Auto-detect: tap center of indentation','auto');
+        return;
+    }
+    if(camMode!=='measure'||camPairDistMM===null) return;
+    camFirstDistanceMM=camPairDistMM;
+    camPoints=[]; camPairDistMM=null;
+    camMode='measure-second';
+    hidePairActions();
+    render();
+    setCamStatus(`2nd measure — tap 2 edges (1st = ${camFirstDistanceMM.toFixed(3)} mm)`,'');
+}
+
+function pairActionDone(){
+    /* ✅ Auto mode: Accept detected diameter */
+    if(camAutoCircle){
+        const mm=camAutoCircle.mm;
+        camAutoCircle=null;
+        enterValueAndClose(mm);
+        return;
+    }
+
+    if(camPoints.length!==2) return;
+
+    if(camMode==='calibrate'){
+        if(!(camKnownLength>0)){ showToast('Reference length valid likhein.'); return; }
+        const distPx=Math.hypot(camPoints[1].x-camPoints[0].x, camPoints[1].y-camPoints[0].y);
+        if(!(distPx>0)){ showToast('Points valid nahi hain.'); return; }
+        camPixelsPerMM=distPx/camKnownLength/camFrozenZoom;
+        localStorage.setItem(LS_CAL,String(camPixelsPerMM));
+        updateCalibUI();
+        setCamStatus(`✓ Calibration complete: ${(camPixelsPerMM*camFrozenZoom).toFixed(4)} px/mm @ ${camFrozenZoom}x`,'ok');
+        showToast('🎯 Calibration complete!');
+        camMode='idle'; camPoints=[]; camFrozen=false; camFrozenImage=null;
+        camPairDistMM=null; camFirstDistanceMM=null; camDragIdx=null; camAutoCircle=null;
+        document.body.classList.remove('cam-selecting');
+        hidePairActions();
+        return;
+    }
+
+    if(camPairDistMM===null) return;
+    if(camMode==='measure'){
+        enterValueAndClose(camPairDistMM);
+    } else if(camMode==='measure-second'){
+        const avg=(camFirstDistanceMM+camPairDistMM)/2;
+        enterValueAndClose(avg);
+    }
+}
+function enterValueAndClose(mm){
+    if(!camTargetField) return;
+    const inp=$(camTargetField);
+    if(inp){ inp.value=mm.toFixed(3); inp.dispatchEvent(new Event('input',{bubbles:true})); }
+    recalcAllFields();
+    setCamStatus(`✓ ${camTargetField.toUpperCase()} = ${mm.toFixed(3)} mm`,'ok');
+    showToast(`📏 ${camTargetField.toUpperCase()} = ${mm.toFixed(3)} mm`);
+    camMode='idle'; camFirstDistanceMM=null; camPairDistMM=null; camDragIdx=null; camAutoCircle=null;
+    document.body.classList.remove('cam-selecting');
+    hidePairActions();
+    clearTimeout(camAutoCloseTimer);
+    camAutoCloseTimer=setTimeout(()=>{ if($('cameraModal').classList.contains('open')) closeCameraModal(); },1400);
+}
+function completePair(){
+    if(camPoints.length!==2) return;
+    if(camMode==='calibrate'||camMode==='measure'||camMode==='measure-second'){
+        recalcPairDistance();
+        showPairActions();
+    }
+}
+function cancelSelection(){
+    camSelectionToken++; camMode='idle'; camPoints=[]; camFrozen=false; camFrozenImage=null;
+    camFirstDistanceMM=null; camPairDistMM=null; camDragIdx=null; camAutoCircle=null;
+    document.body.classList.remove('cam-selecting');
+    hidePairActions();
+    if(camRunning) setCamStatus('Live view — sample camera ke saamne rakhein.','');
+}
+
+function openCameraModal(targetId){
+    const labels={d1:'D1',d2:'D2',d3:'D3'};
+    if(!labels[targetId]) return;
+    clearTimeout(camAutoCloseTimer);
+    cancelSelection();
+    camTargetField=targetId;
+    $('camTargetLabel').textContent=labels[targetId];
+    $('btnMeasureTarget').textContent=labels[targetId];
+    $('cameraModal').classList.add('open');
+    document.body.classList.add('cam-modal-open');
+    if(!camRunning&&!camStarting) startCamera();
+    else if(camRunning) setCamStatus('Camera ready. "Measure" dabayein.','ok');
+}
+function closeCameraModal(){
+    clearTimeout(camAutoCloseTimer);
+    cancelSelection();
+    $('cameraModal').classList.remove('open');
+    document.body.classList.remove('cam-modal-open');
+    stopCamera();
+    camTargetField=null;
+}
+
+function startCalibration(){
+    if(!camRunning){ showToast('Pehle camera start karein.'); return; }
+    const val=parseFloat($('refLen').value);
+    if(!(val>0)){ showToast('Reference length valid likhein.'); return; }
+    if(camPixelsPerMM&&camPixelsPerMM>0){
+        const p=prompt("🔐 RECALIBRATION\nEnter password:");
+        if(p===null) return;
+        const stored=localStorage.getItem("appPass")||"1234";
+        if(p!==stored&&p!=="NIRAJ KUMAR"){ alert("❌ Incorrect password."); return; }
+    }
+    camKnownLength=val;
+    camMode='calibrate';
+    camPairDistMM=null; camFirstDistanceMM=null; camActivePointIdx=1; camAutoCircle=null;
+    hidePairActions();
+    if(freezeFrame()){
+        document.body.classList.add('cam-selecting');
+        setCamStatus('Reference ke dono kinaron par tap karein.','');
+    }
+}
+function updateCalibUI(){
+    const badge=$('calibBadge'); if(!badge) return;
+    if(camPixelsPerMM&&camPixelsPerMM>0){
+        const eff=camPixelsPerMM*camZoomFactor;
+        badge.textContent=`✓ ${eff.toFixed(4)} px/mm @ ${camZoomFactor}x`;
+        badge.classList.add('ok');
+    } else {
+        badge.textContent='Calibration: Not Done';
+        badge.classList.remove('ok');
+    }
+}
+function resetCalibration(){
+    if(camPixelsPerMM&&camPixelsPerMM>0){
+        const p=prompt("🔐 RESET CALIBRATION\nEnter password:");
+        if(p===null) return;
+        const stored=localStorage.getItem("appPass")||"1234";
+        if(p!==stored&&p!=="NIRAJ KUMAR"){ alert("❌ Incorrect password."); return; }
+    }
+    camPixelsPerMM=null;
+    localStorage.removeItem(LS_CAL);
+    updateCalibUI();
+    showToast('Calibration reset.');
+}
+function startMeasure(){
+    if(!camRunning){ showToast('Camera start ho raha hai…'); return; }
+    if(!camPixelsPerMM){ showToast('⚠️ Pehle calibrate karein.'); setCamStatus('Calibration zaroori hai.','error'); return; }
+    camMode='measure';
+    camFirstDistanceMM=null; camPairDistMM=null; camActivePointIdx=1; camAutoCircle=null;
+    hidePairActions();
+    if(freezeFrame()){
+        document.body.classList.add('cam-selecting');
+        const msg=camAutoMode?'🤖 Tap center of indentation (auto-detect)':`Tap 2 edges of ${camTargetField.toUpperCase()}`;
+        setCamStatus(msg, camAutoMode?'auto':'');
+    }
+}
+
+function initApp(){
+    $("date").value=new Date().toISOString().split('T')[0];
+    $("serial").value=""; $('d1').value=""; $('d2').value=""; $('d3').value="";
+    ['load','ball','d1','d2','d3'].forEach(id=>{ $(id).oninput=recalcAllFields; });
+    $('confirmCopyBtn').onclick=copySelectedFields;
+    setupEnterNavigation();
+    persist();
+    recalcAllFields();
+    editIndex=null;
+    removeEditCardBorder();
+    serialAutoMode=false;
+    updateSerialBtnUI();
+    const savedCal=parseFloat(localStorage.getItem(LS_CAL)||'');
+    if(savedCal>0) camPixelsPerMM=savedCal;
+    updateCalibUI();
+    updateZoomUI();
+
+    /* ✅ Reset auto mode on session start */
+    camAutoMode=false;
+    const autoBtn=$('btnAutoMode');
+    if(autoBtn) autoBtn.classList.remove('auto-on');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+    $('btnStartCam').addEventListener('click',startCamera);
+    $('btnStopCam').addEventListener('click',stopCamera);
+    $('btnFlipCam').addEventListener('click',flipCamera);
+    $('btnZoom1x').addEventListener('click',()=>setZoom(1));
+    $('btnZoom2x').addEventListener('click',()=>setZoom(2));
+    $('btnZoom4x').addEventListener('click',()=>setZoom(4));
+    $('btnZoom8x').addEventListener('click',()=>setZoom(8));
+    $('btnZoom16x').addEventListener('click',()=>setZoom(16));
+    $('btnMeasure').addEventListener('click',startMeasure);
+    $('btnCancelSel').addEventListener('click',cancelSelection);
+    $('btnCalibrate').addEventListener('click',startCalibration);
+    $('btnResetCalib').addEventListener('click',resetCalibration);
+
+    $('brightRange').addEventListener('input',e=>setBrightness(e.target.value));
+    $('contrastRange').addEventListener('input',e=>setContrast(e.target.value));
+    $('btnResetBC').addEventListener('click',resetCamFilters);
+
+    camCanvas.addEventListener('pointerdown',ev=>{
+        if(!camFrozen) return;
+        if(camMode!=='calibrate'&&camMode!=='measure'&&camMode!=='measure-second') return;
+
+        /* ✅ SEMI-AUTO branch */
+        if(camAutoMode && (camMode==='measure'||camMode==='measure-second')){
+            if(camAutoCircle) return; /* wait for Accept/Retry */
+            ev.preventDefault();
+            const pos=getPos(ev);
+            const res=detectIndentation(pos.x,pos.y);
+            if(res){
+                const mm=(res.r*2)/(camPixelsPerMM*camFrozenZoom);
+                camAutoCircle={ cx:res.cx, cy:res.cy, r:res.r, mm:mm };
+                render();
+                showPairActions();
+                setCamStatus(`🤖 Auto-detected: Ø ${mm.toFixed(3)} mm — Accept ya Retry`,'auto');
+                showToast(`🤖 Ø ${mm.toFixed(3)} mm`);
+                if(navigator.vibrate) navigator.vibrate(20);
+            } else {
+                showToast('❌ Detection fail — center par dobara tap');
+                setCamStatus('Detection fail — center par dobara tap karein','error');
+            }
+            return;
+        }
+
+        /* Manual drag existing points */
+        if(camPoints.length===2){
+            const pos=getPos(ev);
+            const hitR=Math.max(24, camCanvas.width/50);
+            for(let i=0;i<2;i++){
+                const p=camPoints[i];
+                if(Math.hypot(p.x-pos.x, p.y-pos.y)<hitR){
+                    camDragIdx=i; camActivePointIdx=i;
+                    document.querySelectorAll('.ft-pt-btn').forEach((b,k)=>b.classList.toggle('active',k===i));
+                    try { camCanvas.setPointerCapture(ev.pointerId); } catch(e){}
+                    ev.preventDefault();
+                    render();
+                    return;
+                }
+            }
+            return;
+        }
+
+        if(camPoints.length>=2) return;
+        ev.preventDefault();
+        camPoints.push(getPos(ev));
+        if(camPoints.length===1) camActivePointIdx=0;
+        render();
+        if(navigator.vibrate) navigator.vibrate(12);
+        if(camPoints.length===2){
+            camActivePointIdx=1;
+            document.querySelectorAll('.ft-pt-btn').forEach((b,i)=>b.classList.toggle('active',i===1));
+            const token=++camSelectionToken;
+            setTimeout(()=>{ if(token===camSelectionToken) completePair(); }, 300);
+        }
+    },{passive:false});
+
+    camCanvas.addEventListener('pointermove',ev=>{
+        if(camDragIdx===null) return;
+        if(!camPoints[camDragIdx]) return;
+        ev.preventDefault();
+        const pos=getPos(ev);
+        camPoints[camDragIdx].x=Math.max(0,Math.min(camCanvas.width-1,pos.x));
+        camPoints[camDragIdx].y=Math.max(0,Math.min(camCanvas.height-1,pos.y));
+        recalcPairDistance();
+    });
+    camCanvas.addEventListener('pointerup',ev=>{
+        if(camDragIdx!==null){ try { camCanvas.releasePointerCapture(ev.pointerId); } catch(e){} camDragIdx=null; }
+    });
+    camCanvas.addEventListener('pointercancel',ev=>{
+        if(camDragIdx!==null){ try { camCanvas.releasePointerCapture(ev.pointerId); } catch(e){} camDragIdx=null; }
+    });
+
+    document.addEventListener('keydown',ev=>{
+        if($('cameraModal').classList.contains('open')){
+            if(ev.key==='Escape'){ closeCameraModal(); return; }
+            if(camPoints.length===2 && (camMode==='measure'||camMode==='measure-second'||camMode==='calibrate')){
+                const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+                if(map[ev.key]){ ev.preventDefault(); nudgePoint(map[ev.key][0],map[ev.key][1]); }
+                else if(ev.key==='Tab'){ ev.preventDefault(); setActivePoint(camActivePointIdx===0?1:0); }
+            }
+        }
+    });
+});
+
+window.checkLogin=checkLogin;
+window.openSettings=openSettings;
+window.closeSettings=closeSettings;
+window.saveNewPass=saveNewPass;
+window.handleSaveOrUpdate=handleSaveOrUpdate;
+window.showDataOnly=showDataOnly;
+window.showUIOnly=showUIOnly;
+window.openCopyModal=openCopyModal;
+window.closeCopyModal=closeCopyModal;
+window.syncToGoogleSheet=syncToGoogleSheet;
+window.clearAllData=clearAllData;
+window.deleteItem=deleteItem;
+window.startEdit=startEdit;
+window.cancelEditMode=cancelEditMode;
+window.recalcAllFields=recalcAllFields;
+window.copySelectedFields=copySelectedFields;
+window.openCameraModal=openCameraModal;
+window.closeCameraModal=closeCameraModal;
+window.toggleSerialAuto=toggleSerialAuto;
+window.incrementSerialValue=incrementSerialValue;
+window.toggleFieldLock=toggleFieldLock;
+window.pairActionNext=pairActionNext;
+window.pairActionDone=pairActionDone;
+window.analyzeSerialGaps=analyzeSerialGaps;
+window.setActivePoint=setActivePoint;
+window.setNudgeStep=setNudgeStep;
+window.nudgePoint=nudgePoint;
+window.toggleFineTune=toggleFineTune;
+window.resetCamFilters=resetCamFilters;
+window.toggleBCPanel=toggleBCPanel;
+window.toggleAutoMode=toggleAutoMode;
+</script>
+</body>
+</html>
