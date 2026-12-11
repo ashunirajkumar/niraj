@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF / DOCX Pair Splitter</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#020617;--card:rgba(15,23,42,.88);--accent:#38bdf8;--green:#22c55e;--text:#f1f5f9;--muted:#94a3b8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;background:radial-gradient(circle at 50% 0%,#123047 0%,#020617 55%);color:var(--text);font-family:'Rajdhani',sans-serif}
+.dashboard{width:min(900px,100%);margin:auto;padding:30px;background:var(--card);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:28px;box-shadow:0 30px 80px #0009}
+header{text-align:center;margin-bottom:28px}h1{font:700 clamp(1.3rem,4vw,2.2rem) 'Orbitron',sans-serif;margin:0 0 8px;background:linear-gradient(90deg,#fff,var(--accent));color:transparent;background-clip:text}header p{color:var(--muted);margin:0;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:rgba(30,41,59,.62);padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:18px;min-width:0}.wide{grid-column:1/-1}
+label{display:block;color:var(--accent);font-weight:700;letter-spacing:.7px;margin-bottom:9px;font-size:.9rem}
+input{width:100%;background:#000;border:1px solid #334155;border-radius:11px;color:#fff;padding:12px;font:700 1.05rem 'JetBrains Mono',monospace;text-align:center;outline:none}input:focus{border-color:var(--accent)}input[type=file]{font:600 .9rem 'Rajdhani',sans-serif;text-align:left;padding:11px}
+.hint{color:var(--muted);font-size:.82rem;margin-top:7px;line-height:1.4}
+.filebox{border:1px dashed #38bdf8;background:rgba(56,189,248,.06);text-align:center;padding:20px}.filebox .big{font-size:2rem}.filename{color:#7dd3fc;font-weight:700;margin-top:7px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#020617;border:1px solid #1e3a5f;border-radius:12px;padding:12px;text-align:center}.stat strong{display:block;color:var(--green);font:700 1.35rem 'Orbitron',sans-serif}.stat span{font-size:.76rem;color:var(--muted)}
+button{border:0;border-radius:12px;padding:13px 18px;font:700 .85rem 'Orbitron',sans-serif;cursor:pointer;transition:.2s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#00111d}.success{background:linear-gradient(135deg,#22c55e,#15803d);color:#001b0a}.ghost{background:#334155;color:#e2e8f0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions button{flex:1;min-width:150px}
+.progress{height:9px;background:#020617;border-radius:20px;overflow:hidden;margin-top:14px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .2s}
+.status{margin-top:12px;padding:11px;border-radius:10px;background:rgba(56,189,248,.08);border-left:3px solid var(--accent);color:#cbd5e1;font-size:.92rem;display:none}
+.results{margin-top:24px}.results h2{font:700 1rem 'Orbitron',sans-serif;color:var(--accent);margin:0 0 12px}.file-row{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(2,6,23,.7);border:1px solid rgba(56,189,248,.16);border-radius:12px;margin:8px 0}.pdficon{font-size:1.4rem}.file-meta{flex:1;min-width:0}.file-meta strong{display:block;font-family:'JetBrains Mono',monospace;color:#fff}.file-meta small{color:var(--muted)}.file-row button{padding:9px 12px;font-size:.7rem;flex:0 0 auto}
+.footer{text-align:center;color:#64748b;border-top:1px solid rgba(56,189,248,.25);margin-top:28px;padding-top:16px;font-size:.82rem;letter-spacing:.6px}
+#docRender{position:fixed;left:-100000px;top:0;width:794px;background:#fff;color:#111;padding:24px;z-index:-1}
+#docRender img{max-width:100%}#docRender table{border-collapse:collapse;max-width:100%}#docRender td,#docRender th{border:1px solid #aaa;padding:4px}
+@media(max-width:600px){body{padding:10px 7px}.dashboard{padding:19px 13px;border-radius:20px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{gap:6px}.stat{padding:9px 4px}.stat strong{font-size:1.05rem}.actions{flex-direction:column}.actions button{width:100%}.file-row{gap:8px}.file-row button{padding:8px 9px}}
+</style>
+</head>
+<body>
+<main class="dashboard">
+<header><h1>PDF / DOCX SPLITTER</h1><p>Remove Pages • Pair Split • Auto Serial • Download</p></header>
+<div class="grid">
+<section class="card wide filebox">
+<div class="big">📄</div>
+<label for="sourceFile">UPLOAD PDF OR WORD FILE (.DOCX)</label>
+<input id="sourceFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<div class="filename" id="fileName">No file selected</div>
+<div class="stats">
+<div class="stat"><strong id="pageCount">0</strong><span>ORIGINAL PAGES</span></div>
+<div class="stat"><strong id="remainingCount">0</strong><span>PAGES AFTER REMOVE</span></div>
+<div class="stat"><strong id="outputCount">0</strong><span>OUTPUT PDF FILES</span></div>
+</div>
+</section>
+<section class="card">
+ <label for="removePages">REMOVE COMMANDS (MIX & MATCH)</label>
+ <input id="removePages" type="text" inputmode="text" placeholder="Example: b4,6-7,a23">
+ <div class="hint" id="removeHint">Ek hi box me commands comma se alag likhein: b4 = page 1–3 remove; a23 = page 24 se last remove; 6-7 = page 6–7 remove; 9 = sirf page 9 remove. Example: b4,6-7,a23.</div>
+</section>
+<section class="card">
+<label for="pairSize">PAIR / PAGES PER PDF</label>
+<input id="pairSize" type="number" inputmode="numeric" min="1" max="500" value="2" placeholder="Enter pair count">
+<div class="hint">Example: 2 = 2 pages in each PDF. 1 = one page per PDF. Enter any number; no dropdown.</div>
+</section>
+<section class="card wide">
+<label for="startSerial">STARTING SERIAL NUMBER</label>
+<input id="startSerial" type="text" inputmode="text" value="001" maxlength="50">
+<div class="hint">Alphanumeric serial supported: LPL001 → LPL002, niraj01kumar → niraj02kumar, 001 → 002. Last number sequence will increment automatically.</div>
+</section>
+</div>
+<div class="actions">
+<button class="primary" id="splitBtn" disabled>⚡ CREATE PDF FILES</button>
+<button class="success" id="zipBtn" disabled>⬇ DOWNLOAD ALL (ZIP)</button>
+<button class="ghost" id="resetBtn">RESET</button>
+</div>
+<div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+<div class="status" id="status"></div>
+<section class="results" id="results" style="display:none"><h2>GENERATED DOWNLOADS</h2><div id="fileList"></div></section>
+<div class="footer">PDF / DOCX PAIR SPLITTER • Developed by Niraj Kumar</div>
+</main>
+<div id="docRender"></div>
+<script>
+const $=id=>document.getElementById(id);
+let sourceBytes=null,sourceName='document.pdf',pageTotal=0,generated=[],loading=false;
+function parseRemoved(){
+ const raw=$('removePages').value.trim();
+ if(!raw)return [];
+ const tokens=raw.split(',').map(x=>x.trim().toLowerCase());
+ if(tokens.some(x=>!x))throw new Error('Command comma seprated likhein, jaise b4,6-7,a23.');
+ let nums=[];
+ for(const token of tokens){
+  let m;
+  if((m=token.match(/^b(\d+)$/))){
+   const n=Number(m[1]);
+   if(n<1||n>pageTotal+1)throw new Error(`b ke baad page number 1 se ${pageTotal+1} tak hona chahiye.`);
+   for(let p=1;p<n;p++)nums.push(p);
+  }else if((m=token.match(/^a(\d+)$/))){
+   const n=Number(m[1]);
+   if(n<0||n>pageTotal)throw new Error(`a ke baad page number 0 se ${pageTotal} tak hona chahiye.`);
+   for(let p=n+1;p<=pageTotal;p++)nums.push(p);
+  }else if((m=token.match(/^(\d+)\s*[-–]\s*(\d+)$/))){
+   const from=Number(m[1]),to=Number(m[2]);
+   if(from<1||to<from||to>pageTotal)throw new Error(`Range 1-${pageTotal} ke beech sahi likhein: 6-7.`);
+   for(let p=from;p<=to;p++)nums.push(p);
+  }else if(/^\d+$/.test(token)){
+   const n=Number(token);
+   if(n<1||n>pageTotal)throw new Error(`Page number 1 se ${pageTotal} ke beech hona chahiye.`);
+   nums.push(n);
+  }else{
+   throw new Error(`Invalid command "${token}". b4 = before, a23 = after, 6-7 = range.`);
+  }
+ }
+ return [...new Set(nums)].sort((a,b)=>a-b);
+}
+
+function counts(){
+ let removed=[];try{removed=parseRemoved()}catch(e){}
+ const remaining=Math.max(0,pageTotal-removed.length),pair=Math.floor(Number($('pairSize').value));
+ $('remainingCount').textContent=remaining;
+ $('outputCount').textContent=pair>0&&remaining?Math.ceil(remaining/pair):0;
+}
+function showStatus(msg,error=false){const el=$('status');el.style.display='block';el.textContent=msg;el.style.borderLeftColor=error?'#ef4444':'#38bdf8'}
+async function docxToPdf(file){
+ if(!window.mammoth||!window.html2pdf)throw new Error('Word conversion libraries load nahi hui. Internet connection check karein.');
+ const ab=await file.arrayBuffer();
+ const result=await mammoth.convertToHtml({arrayBuffer:ab});
+ const host=$('docRender');host.innerHTML=result.value||'<p></p>';
+ const options={margin:[10,10,10,10],image:{type:'jpeg',quality:.94},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};
+ const worker=html2pdf().set(options).from(host).toPdf();
+ const pdf=await worker.get('pdf');
+ host.innerHTML='';
+ return pdf.output('arraybuffer');
+}
+$('sourceFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ loading=true;$('splitBtn').disabled=true;$('zipBtn').disabled=true;showStatus('File load ho rahi hai...');
+ try{
+  const ext=f.name.toLowerCase().split('.').pop();
+  if(ext==='pdf'){sourceBytes=await f.arrayBuffer()}
+  else if(ext==='docx'){sourceBytes=await docxToPdf(f)}
+  else throw new Error('PDF ya DOCX file select karein. Purana .DOC format supported nahi hai; use DOCX me save karke upload karein.');
+  const doc=await PDFLib.PDFDocument.load(sourceBytes);
+  pageTotal=doc.getPageCount();sourceName=f.name.replace(/\.(pdf|docx)$/i,'');
+  generated=[];$('fileName').textContent=f.name;$('pageCount').textContent=pageTotal;
+  $('splitBtn').disabled=false;$('zipBtn').disabled=true;$('results').style.display='none';
+  counts();showStatus(ext==='docx'?`Word file PDF me convert ho gayi. Total ${pageTotal} pages.`:`PDF loaded. Total ${pageTotal} pages.`);
+ }catch(err){sourceBytes=null;pageTotal=0;$('pageCount').textContent='0';$('remainingCount').textContent='0';$('outputCount').textContent='0';showStatus(err.message||'File open nahi ho saki.',true)}
+ finally{loading=false}
+});
+$('removePages').addEventListener('input',counts);$('pairSize').addEventListener('input',counts);
+function serialFormat(start,index){
+ const match=start.match(/^(.*?)(\d+)(\D*)$/);
+ if(!match)throw new Error('Serial me kam se kam ek number hona chahiye, jaise 001, LPL001 ya niraj01kumar.');
+ const prefix=match[1],digits=match[2],suffix=match[3];
+ const next=BigInt(digits)+BigInt(index);
+ return prefix+String(next).padStart(digits.length,'0')+suffix;
+}
+$('splitBtn').addEventListener('click',async()=>{
+ if(!sourceBytes||loading)return;
+ let removed,per,start=$('startSerial').value.trim();
+ try{removed=parseRemoved()}catch(e){showStatus(e.message,true);return}
+ per=Number($('pairSize').value);
+ if(!Number.isInteger(per)||per<1||per>500){showStatus('Pair/pages per PDF me 1 se 500 tak number bharein.',true);return}
+ if(!/^(.*?)(\d+)(\D*)$/.test(start)){showStatus('Serial me kam se kam ek number hona chahiye, jaise 001, LPL001 ya niraj01kumar.',true);return}
+ const excluded=new Set(removed.map(n=>n-1));
+ const pageIndexes=Array.from({length:pageTotal},(_,i)=>i).filter(i=>!excluded.has(i));
+ if(!pageIndexes.length){showStatus('Remove karne ke baad koi page nahi bacha.',true);return}
+ const total=Math.ceil(pageIndexes.length/per);
+
+ $('splitBtn').disabled=true;$('zipBtn').disabled=true;$('progress').style.display='block';$('bar').style.width='0%';$('fileList').innerHTML='';$('results').style.display='none';generated=[];
+ try{
+  const src=await PDFLib.PDFDocument.load(sourceBytes);
+  for(let i=0;i<total;i++){
+   const selected=pageIndexes.slice(i*per,(i+1)*per),out=await PDFLib.PDFDocument.create();
+   const copied=await out.copyPages(src,selected);copied.forEach(p=>out.addPage(p));
+   const bytes=await out.save(),serial=serialFormat(start,i),blob=new Blob([bytes],{type:'application/pdf'});
+   generated.push({name:serial+'.pdf',blob,first:selected[0]+1,last:selected[selected.length-1]+1,count:selected.length});
+   $('bar').style.width=Math.round((i+1)/total*100)+'%';if(i%3===0)await new Promise(r=>setTimeout(r,0));
+  }
+  renderFiles();$('zipBtn').disabled=false;
+  showStatus(`Complete: ${pageTotal} original pages me se ${removed.length} remove hue. ${pageIndexes.length} pages se ${generated.length} PDF files ban gayi.`);
+ }catch(err){console.error(err);showStatus('PDF create nahi ho saka: '+(err.message||'Unknown error'),true)}
+ finally{$('splitBtn').disabled=false}
+});
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function renderFiles(){
+ $('fileList').innerHTML='';
+ generated.forEach(f=>{
+  const row=document.createElement('div');row.className='file-row';
+  const icon=document.createElement('span');icon.className='pdficon';icon.textContent='📕';
+  const meta=document.createElement('div');meta.className='file-meta';
+  const strong=document.createElement('strong');strong.textContent=f.name;
+  const small=document.createElement('small');small.textContent=`Original pages: ${f.first}${f.first===f.last?'':' to '+f.last} • ${f.count} page(s)`;
+  meta.append(strong,small);
+  const btn=document.createElement('button');btn.className='primary';btn.textContent='DOWNLOAD';btn.addEventListener('click',()=>downloadBlob(f.blob,f.name));
+  row.append(icon,meta,btn);$('fileList').append(row);
+ });
+ $('results').style.display='block';
+}
+$('zipBtn').addEventListener('click',async()=>{
+ if(!generated.length)return;$('zipBtn').disabled=true;showStatus('ZIP file ban rahi hai...');
+ try{const zip=new JSZip();generated.forEach(f=>zip.file(f.name,f.blob));const blob=await zip.generateAsync({type:'blob'});downloadBlob(blob,sourceName+'_split.zip');showStatus('ZIP download ready hai.')}
+ catch(e){showStatus('ZIP create nahi hui: '+e.message,true)}finally{$('zipBtn').disabled=false}
+});
+$('resetBtn').addEventListener('click',()=>{
+ sourceBytes=null;pageTotal=0;generated=[];$('sourceFile').value='';$('fileName').textContent='No file selected';$('pageCount').textContent='0';$('remainingCount').textContent='0';$('outputCount').textContent='0';$('removePages').value='';$('pairSize').value='2';$('startSerial').value='001';$('splitBtn').disabled=true;$('zipBtn').disabled=true;$('results').style.display='none';$('fileList').innerHTML='';$('progress').style.display='none';$('bar').style.width='0%';$('status').style.display='none';$('docRender').innerHTML='';
+});
+</script>
+</body>
+</html>
