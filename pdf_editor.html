@@ -1,0 +1,2403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced PDF Editor Studio — Fixed Text Box</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+
+:root{
+  --bg:#060c1a;
+  --panel:#0e192e;
+  --panel2:#14233f;
+  --line:#283f66;
+  --cyan:#52e5ff;
+  --violet:#a78bfa;
+  --pink:#f472b6;
+  --green:#5ee6a8;
+  --gold:#facc75;
+  --txt:#f1f6ff;
+  --muted:#9eb0cc;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background:radial-gradient(circle at 12% 0%,#1d3969 0%,transparent 35%),radial-gradient(circle at 95% 15%,#3d235c 0%,transparent 30%),var(--bg);
+  color:var(--txt);
+  font:13.5px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+
+/* TOP HEADER */
+.top{
+  height:56px;
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:rgba(7,15,31,0.95);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:30;
+  backdrop-filter:blur(14px);
+}
+.brand-wrap{display:flex;align-items:center;gap:12px}
+.brand{font-weight:900;letter-spacing:0.9px;font-size:16px;white-space:nowrap}
+.brand b{color:var(--cyan)}
+.top small{color:var(--muted);font-size:11.5px;border-left:1px solid var(--line);padding-left:10px}
+.top-actions{display:flex;align-items:center;gap:8px}
+
+/* BUTTONS & INPUTS */
+button,.btn{
+  border:1px solid #385882;
+  background:linear-gradient(145deg,#1d3357,#142440);
+  color:var(--txt);
+  padding:7px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:12.5px;
+  transition:border-color .12s,filter .12s,transform .08s;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+button:hover,.btn:hover{border-color:var(--cyan);filter:brightness(1.12)}
+button:active{transform:scale(0.98)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(120deg,#45dff6,#7b8cff);color:#061224;border:0;font-weight:800}
+.green{background:linear-gradient(120deg,#61e8a8,#20b88d);color:#051e14;border:0;font-weight:800}
+.pink{background:linear-gradient(120deg,#fb86bd,#b38aff);color:#1f0a29;border:0;font-weight:800}
+
+/* COMPACT TOOLBAR PANELS */
+.panel{
+  background:linear-gradient(160deg,rgba(17,31,56,0.98),rgba(11,21,40,0.99));
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  min-width:0;
+}
+h3{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1.15px;
+  color:var(--cyan);
+  margin:0 0 8px 0;
+  padding-bottom:6px;
+  border-bottom:1px solid rgba(82,229,255,0.2);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{
+  padding:8px 6px;
+  font-size:11.5px;
+  border-radius:8px;
+  min-height:38px;
+  background:linear-gradient(145deg,#182c4d,#112038);
+}
+.tool.active{
+  outline:0;
+  border-color:var(--cyan);
+  background:linear-gradient(135deg,#134c64,#1f446b);
+  box-shadow:0 0 0 1.5px rgba(82,229,255,0.3);
+  color:#fff;
+}
+
+.field{
+  margin:7px 0;
+  background:rgba(7,16,32,0.65);
+  border:1px solid rgba(56,88,130,0.45);
+  border-radius:9px;
+  padding:8px;
+}
+.field label{
+  display:block;
+  color:#b6c7e0;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+.field input:not([type=color]):not([type=checkbox]),.field select,.field textarea{
+  width:100%;
+  background:#071224;
+  border:1px solid #324d75;
+  border-radius:7px;
+  color:#fff;
+  padding:6px 8px;
+  font:inherit;
+  font-size:12.5px;
+  outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 2px rgba(82,229,255,0.15);
+}
+.field input[type=color]{
+  height:32px;
+  padding:2px;
+  cursor:pointer;
+  display:block;
+  width:100%;
+  border:1.5px solid var(--cyan);
+  border-radius:7px;
+  background:#071224;
+}
+.colorpick{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.colorpick button{min-width:58px;padding:6px 8px;font-size:11.5px}
+.swatches{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.swatch{width:19px;height:19px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.5);padding:0;min-width:19px}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1;min-width:0}
+.fmtbar{display:flex;gap:4px}
+.fmtbtn{
+  padding:6px 6px;
+  font-size:12px;
+  border:1px solid #385882;
+  background:#0c1b33;
+  border-radius:7px;
+  color:#cfe2ff;
+  cursor:pointer;
+  flex:1;
+  text-align:center;
+}
+.fmtbtn.active{background:var(--cyan);color:#051426;border-color:var(--cyan);font-weight:900}
+
+/* SHARP CRISP TEXT LAYER & CANVAS */
+.stage{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+.stagebar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding-bottom:6px;
+  border-bottom:1px solid rgba(56,88,130,0.4);
+}
+.stagebar .row{flex:0 1 auto}
+.workspace{
+  flex:1;
+  overflow:auto;
+  background:repeating-conic-gradient(#121e34 0% 25%,#0d1729 0% 50%) 50%/20px 20px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:18px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  position:relative;
+}
+.pagewrap{
+  position:relative;
+  background:#ffffff;
+  box-shadow:0 14px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.15);
+  flex:0 0 auto;
+  transform-origin:0 0;
+}
+.pagewrap canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  image-rendering:auto;
+}
+.hitlayer{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  touch-action:pan-x pan-y;
+}
+.hit{
+  position:absolute;
+  margin:0;
+  padding:0;
+  color:transparent;
+  background:transparent;
+  white-space:pre;
+  overflow:visible;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  transform-origin:0 0;
+  border:0;
+  outline:1px solid transparent;
+  z-index:5;
+  display:inline-flex;
+  align-items:baseline;
+  transition:background .08s,outline-color .08s;
+}
+.hit:hover{background:rgba(58,190,245,0.16);outline:1px solid #35bff5}
+.hit.selected{background:rgba(77,217,255,0.24);outline:1.5px solid #00bfff}
+.hit .char-slot{
+  display:inline-block;
+  margin:0;
+  padding:0;
+  color:transparent;
+  pointer-events:none;
+  box-sizing:border-box;
+}
+.hit:hover .char-slot{border-right:1px dotted rgba(82,229,255,0.35)}
+.hit:hover .char-slot:last-child{border-right:none}
+.char-edit-slot{
+  display:inline-block;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  white-space:pre;
+  line-height:1.05;
+  opacity:1 !important;
+  filter:none !important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+  transform-origin:left baseline;
+}
+
+/* CRISP SHARP EDITED LETTERS (NO DIM, NO BLUR, NO SUBPIXEL GHOSTING) */
+.editmark{
+  position:absolute;
+  z-index:3;
+  user-select:none;
+  opacity:1 !important;
+  filter:none !important;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:geometricPrecision;
+  backface-visibility:hidden;
+  transform:translateZ(0);
+}
+.editmark span{
+  opacity:1 !important;
+  filter:none !important;
+  text-shadow:none !important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+.editmark.editable{cursor:pointer}
+.editmark.editable:hover{outline:1.5px dashed var(--cyan)}
+.editmark.selected{outline:2px solid #00bfff;background:rgba(77,217,255,0.14)}
+
+#empty{
+  margin:auto;
+  text-align:center;
+  color:var(--muted);
+  max-width:440px;
+  padding:36px 24px;
+  border:1.5px dashed #3d5d8a;
+  border-radius:16px;
+  background:rgba(8,19,38,0.82);
+}
+#empty .ico{font-size:48px;margin-bottom:8px}
+#empty h2{margin:6px 0;color:#fff;font-size:18px}
+.muted{color:var(--muted);font-size:11.5px;line-height:1.4}
+.status{
+  padding:7px 9px;
+  background:#091a30;
+  border-left:3px solid var(--cyan);
+  border-radius:6px;
+  color:#d9eaff;
+  font-size:11.5px;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+#editText{min-height:62px;resize:vertical;font-size:13px}
+.progress{height:5px;background:#071224;border-radius:8px;overflow:hidden;margin-top:6px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s}
+.badge-info{display:block;padding:5px 8px;border-radius:6px;background:#123252;color:var(--cyan);font-size:11px;margin-top:6px;font-weight:700}
+.compare-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding:6px;background:#071224;border:1px solid #2b4168;border-radius:8px;font-size:11px}
+.compare-col{padding:6px;border-radius:6px;background:#0e1d36;line-height:1.5}
+.compare-col b{display:block;color:var(--cyan);margin-bottom:2px;font-size:10px;text-transform:uppercase}
+.token-grid{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;padding:5px;background:#071224;border:1px solid #2b4168;border-radius:7px}
+.token-cell{padding:1px 5px;border-radius:4px;font-family:monospace;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.22);min-width:16px;text-align:center}
+.token-cell.changed{border-color:#f472b6;box-shadow:0 0 5px rgba(244,114,182,0.5)}
+
+/* DESKTOP PRO WORKSTATION LAYOUT (LEFT TOOLBAR | CENTER CANVAS | RIGHT TOOLBAR) */
+.mobile-nav{display:none}
+@media (min-width:769px){
+  html,body{height:100%;overflow:hidden}
+  .app{
+    display:grid;
+    grid-template-columns:280px minmax(0,1fr) 310px;
+    gap:10px;
+    padding:10px;
+    height:calc(100vh - 56px);
+    width:100%;
+    max-width:100%;
+    overflow:hidden;
+  }
+  .left,.right{
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    scrollbar-width:thin;
+    scrollbar-color:#3a5982 transparent;
+    padding:10px;
+  }
+  .left::-webkit-scrollbar,.right::-webkit-scrollbar{width:5px}
+  .left::-webkit-scrollbar-thumb,.right::-webkit-scrollbar-thumb{background:#3a5982;border-radius:8px}
+  .right{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    padding:0 2px 10px 0;
+  }
+  .stage{
+    height:100%;
+    overflow:hidden;
+    padding:10px;
+  }
+  .workspace{
+    height:100%;
+    min-height:0;
+  }
+}
+
+@media (min-width:769px) and (max-width:1180px){
+  .app{grid-template-columns:245px minmax(0,1fr) 265px;gap:8px;padding:8px}
+}
+
+/* MOBILE RESPONSIVE LAYOUT (IDENTICAL BEHAVIOR) */
+@media (max-width:768px){
+  .top{height:auto;min-height:54px;padding:8px 10px}
+  .brand{font-size:14px}
+  .top small{display:none}
+  .mobile-nav{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+    padding:7px 8px;
+    position:sticky;
+    top:54px;
+    z-index:25;
+    background:rgba(7,15,31,0.96);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(12px);
+  }
+  .mobile-nav button{min-height:38px;padding:6px 4px;font-size:12px}
+  .mobile-nav button.active{background:linear-gradient(120deg,#45dff6,#7b8cff);color:#061224;border-color:transparent}
+  .app{display:block;padding:8px;max-width:100%}
+  .app>[data-mobile-panel]{display:none}
+  .app>[data-mobile-panel].mobile-visible{display:flex;flex-direction:column}
+  .app aside[data-mobile-panel].mobile-visible{display:block}
+  .stage{min-height:calc(100dvh - 120px);gap:8px}
+  .workspace{min-height:calc(100dvh - 190px);padding:8px;justify-content:flex-start;align-items:flex-start}
+  .right{display:block}
+  .right .panel{margin-bottom:10px}
+  .field input:not([type=color]):not([type=checkbox]),.field select,.field textarea{font-size:15px;min-height:38px}
+}
+
+
+
+/* MICROSOFT WORD-INSPIRED DESKTOP WORKSPACE */
+@media (min-width:769px){
+  :root{--bg:#eef1f5;--panel:#ffffff;--panel2:#f6f8fb;--line:#d6dce5;--cyan:#185abd;--violet:#6b8fd6;--txt:#202124;--muted:#5f6875}
+  html,body{background:#eef1f5;color:#202124;font-family:"Segoe UI",Arial,sans-serif}
+  .top{height:48px;background:#185abd;border:0;color:#fff;padding:0 18px;box-shadow:0 2px 5px #0002}
+  .brand{font-size:15px;color:#fff;letter-spacing:.2px}
+  .brand b{color:#fff}
+  .top small{color:#e8f0ff;border-color:#ffffff55}
+  .top .muted{color:#e8f0ff}
+  .top-actions button{border-radius:4px;background:#fff;color:#185abd;border:1px solid #d8e4f7}
+  .app{grid-template-columns:250px minmax(0,1fr) 285px;gap:0;padding:0;height:calc(100vh - 48px);background:#f3f5f8}
+  .left,.right{background:#fff;border:0;border-right:1px solid #d9dee7;border-radius:0;box-shadow:none;padding:12px}
+  .right{border-right:0;border-left:1px solid #d9dee7;padding:12px}
+  .panel{background:#fff;border:1px solid #d9dee7;border-radius:5px;box-shadow:0 1px 2px #0000000b}
+  .left{border-radius:0}
+  .stage{background:#f3f5f8;border:0;border-radius:0;padding:12px 16px;gap:10px}
+  .stagebar{background:#fff;border:1px solid #d9dee7;border-radius:5px;padding:8px 10px}
+  .workspace{background:#e5e8ed;border:1px solid #d0d5dd;border-radius:4px;padding:28px;justify-content:center}
+  .pagewrap{box-shadow:0 2px 12px #0003,0 0 0 1px #c9ced6}
+  h3{color:#185abd;border-color:#e1e6ee;font-size:11px;letter-spacing:.7px}
+  button,.btn{background:#f7f9fc;color:#263445;border:1px solid #cbd3df;border-radius:4px;box-shadow:none}
+  button:hover,.btn:hover{border-color:#185abd;filter:none;background:#edf4ff}
+  .primary{background:#185abd;color:#fff;border:1px solid #185abd}
+  .green{background:#16834a;color:#fff}
+  .pink{background:#c83d4d;color:#fff}
+  .tool{background:#f7f9fc;color:#253449;border-radius:4px}
+  .tool.active{background:#e8f1ff;color:#124a9c;border:1px solid #7aa7e8;box-shadow:inset 0 0 0 1px #d1e2fb}
+  .field{background:#f8fafc;border:1px solid #e0e5ec;border-radius:4px}
+  .field label{color:#465365}
+  .field input:not([type=color]):not([type=checkbox]),.field select,.field textarea{background:#fff;color:#202124;border:1px solid #cbd3df;border-radius:3px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#185abd;box-shadow:0 0 0 2px #185abd20}
+  .field input[type=color]{border:1px solid #9aa8ba;background:#fff;border-radius:3px}
+  .fmtbtn{background:#f6f8fb;color:#334155;border:1px solid #cbd3df;border-radius:3px}
+  .fmtbtn.active{background:#dceaff;color:#124a9c;border-color:#80a9e4}
+  .status{background:#f0f5fc;color:#34445b;border-left-color:#185abd;border-radius:3px}
+  #empty{background:#fff;color:#596579;border-color:#9eacbf;border-radius:6px}
+  #empty h2{color:#253449}
+}
+
+
+.draw-marquee{
+  position:absolute;
+  z-index:25;
+  pointer-events:none;
+  box-sizing:border-box;
+}
+.editmark.movable{
+  cursor:move;
+  touch-action:none;
+}
+.editmark.movable:hover{
+  outline:1.5px dashed #185abd;
+}
+.editmark.selected-obj{
+  outline:2px solid #00a8ff !important;
+  box-shadow:0 0 0 1px rgba(0,168,255,0.25);
+  z-index:12;
+}
+.resize-handle{
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:#ffffff;
+  border:2px solid #185abd;
+  border-radius:2px;
+  z-index:20;
+  box-shadow:0 1px 3px rgba(0,0,0,0.45);
+  touch-action:none;
+}
+.resize-handle.nw{top:-5px;left:-5px;cursor:nwse-resize}
+.resize-handle.n{top:-5px;left:calc(50% - 5px);cursor:ns-resize}
+.resize-handle.ne{top:-5px;right:-5px;cursor:nesw-resize}
+.resize-handle.e{top:calc(50% - 5px);right:-5px;cursor:ew-resize}
+.resize-handle.se{bottom:-5px;right:-5px;cursor:nwse-resize}
+.resize-handle.s{bottom:-5px;left:calc(50% - 5px);cursor:ns-resize}
+.resize-handle.sw{bottom:-5px;left:-5px;cursor:nesw-resize}
+.resize-handle.w{top:calc(50% - 5px);left:-5px;cursor:ew-resize}
+.obj-del-badge{
+  position:absolute;
+  top:-22px;
+  right:-2px;
+  background:#e11d48;
+  color:#fff;
+  border:1px solid #fff;
+  border-radius:4px;
+  font-size:10px;
+  font-weight:800;
+  padding:1px 5px;
+  cursor:pointer;
+  z-index:22;
+  line-height:1.2;
+}
+
+@media print{.html-only-credit{display:none!important;}}
+</style>
+</head>
+<body>
+<div class="top"><div><div class="brand">✦ ADVANCED <b>PDF EDITOR</b> STUDIO</div><small>Formatting tools for text, images &amp; pages</small></div>
+<div class="row" style="flex:0 1 auto;align-items:center;gap:6px;flex-wrap:wrap"><button onclick="document.getElementById('file').click()" class="primary">＋ Upload PDF</button><button id="undo" type="button" title="Undo last edit">↶ Undo</button><button id="redo" type="button" title="Redo last edit">↷ Redo</button><button id="saveBtn" class="green" disabled>⬇ Export PDF</button></div></div>
+<input id="file" type="file" accept="application/pdf" hidden>
+<nav class="mobile-nav" aria-label="Mobile editor navigation">
+  <button type="button" data-mobile-tab="canvas" class="active">▣ Preview</button>
+  <button type="button" data-mobile-tab="tools">✎ Tools</button>
+  <button type="button" data-mobile-tab="properties">⚙ Properties</button>
+</nav>
+<div class="app" id="editorApp">
+<aside class="panel left" data-mobile-panel="tools">
+<h3>Editing Tools</h3>
+<div class="toolgrid">
+<button class="tool active" data-tool="select">↖ Select Text</button>
+<button class="tool" data-tool="add">T Add Text</button>
+<button class="tool" data-tool="erase">▱ Erase Area</button>
+<button class="tool" data-tool="ocr">◎ OCR Scan</button>
+<button class="tool" data-tool="image">▧ Add Image</button>
+<button class="tool" data-tool="rect">□ Rectangle</button>
+</div>
+
+<div class="field">
+  <label>Edit / Replacement Text</label>
+  <textarea id="editText" placeholder="Page par kisi bhi text ko click karein, woh yahan load hoga..."></textarea>
+</div>
+
+<div class="row">
+  <button id="applyText" class="primary">✔ Apply Text</button>
+  <button id="cancelEdit">✕ Clear</button>
+</div>
+
+<div class="field">
+  <label>Font Style (Bold / Italic) &amp; Size (pt)</label>
+  <div class="row">
+    <input id="fontSize" type="number" value="12" min="2" max="1000" step="0.5" title="Font Size (pt) — Koi bhi bada size daalein">
+    <div class="fmtbar" style="margin-top:0;flex:1.2">
+      <button type="button" id="btnBold" class="fmtbtn" title="Bold"><b>B</b> Bold</button>
+      <button type="button" id="btnItalic" class="fmtbtn" title="Italic"><i>I</i> Italic</button>
+    </div>
+  </div>
+</div>
+
+<div class="field" style="border:1px solid #2b4168;border-radius:10px;padding:10px;background:#0a1529">
+  <label style="display:flex;align-items:center;gap:8px;color:#eef5ff;font-weight:700;margin-bottom:4px">
+    <input id="autoStyle" type="checkbox" checked style="width:auto;min-height:auto"> Formatting Reference
+  </label>
+  <div class="muted">Selected text ka original size, colour, spacing aur position fixed reference rahenge. Replacement ko original text box ke andar horizontally fit kiya jayega. Exact embedded font recover hona guaranteed nahi hai.</div>
+</div>
+
+<div class="field">
+  <label>Text Colour</label>
+  <div class="colorpick">
+    <input id="fontColor" type="color" value="#111111">
+    <button type="button" id="chooseTextColor">Pick</button>
+  </div>
+  <div class="swatches" id="textSwatches"></div>
+</div>
+
+<div class="field">
+  <label>Background / Erase Colour</label>
+  <div class="colorpick">
+    <input id="eraseColor" type="color" value="#ffffff">
+    <button type="button" id="chooseBgColor">Pick</button>
+  </div>
+  <div class="swatches" id="bgSwatches"></div>
+</div>
+
+<div class="row">
+  <button id="eyedrop" title="Page se background colour uthayein">💧 Pick BG</button>
+  <button id="eyedropText" title="Page se text colour uthayein">✒ Pick Ink</button>
+</div>
+<div id="status" class="status">PDF upload karein. Text select karke replacement ya annotation add karein. Export se pehle result verify karein.</div>
+<div class="progress"><i id="prog"></i></div>
+</aside>
+
+<main class="panel stage" data-mobile-panel="canvas">
+<div class="stagebar">
+  <div class="row"><button id="prev">◀</button><span id="pageLabel" class="muted">Page 0 / 0</span><button id="next">▶</button></div>
+  <div class="row"><button id="zoomOut">−</button><span id="zoomLabel" class="muted">100%</span><button id="zoomIn">＋</button><button id="fitWidthBtn" title="Fit Page to Screen">⊡ Fit</button></div>
+</div>
+<div class="workspace" id="workspace">
+  <div id="empty">
+    <div class="ico">📑</div>
+    <h2>Open a PDF to start editing</h2>
+    <p>PDF text, annotations, images aur page layout edit karein.</p>
+    <button class="primary" onclick="document.getElementById('file').click()">Choose PDF</button>
+  </div>
+</div>
+</main>
+
+<aside class="right" data-mobile-panel="properties">
+<section class="panel">
+  <h3>Before vs After Style Inspector</h3>
+  <div id="inspector" class="muted">Kisi text par click karke uski formatting dekhein.</div>
+  <p class="muted">Note: Existing PDF font files ko automatically extract/clone nahi kiya jaata. Custom TTF/OTF font upload karke text render kar sakte hain; exported result ko verify karein.</p>
+  <div class="field">
+    <label>Font Family</label>
+    <select id="fontFamily">
+      <option value="Helvetica">Helvetica (Sans-Serif)</option>
+      <option value="TimesRoman">Times Roman (Serif)</option>
+      <option value="Courier">Courier (Monospace)</option>
+      <option value="Arial">Arial</option>
+      <option value="Georgia">Georgia (Serif)</option>
+      <option value="Verdana">Verdana</option>
+      <option value="Trebuchet MS">Trebuchet MS</option>
+      <option value="Impact">Impact (Display)</option>
+      <option value="Comic Sans MS">Comic Sans MS</option>
+      <option value="Custom">Uploaded font (TTF/OTF)</option>
+    </select>
+    <div class="field">
+      <label>Custom font file (TTF/OTF — Hindi font ke liye supported Unicode font choose karein)</label>
+      <input id="customFontFile" type="file" accept=".ttf,.otf,font/ttf,font/otf">
+      <div id="fontStatus" class="muted">No custom font loaded. Use a font you are licensed to embed.</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Letter Spacing (pt)</label>
+    <input id="letterSpacing" type="number" value="0" min="-5" max="20" step="0.1">
+  </div>
+  <div class="field">
+    <label>Text Alignment</label>
+    <select id="align">
+      <option value="left">Left</option>
+      <option value="center">Center</option>
+      <option value="right">Right</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Background Patch Mode (Before → After)</label>
+    <select id="bgMode">
+      <option value="patch">Exact Page Background Patch (Seamless Match)</option>
+      <option value="solid">Solid Background Colour</option>
+      <option value="transparent">Transparent (No Cover)</option>
+    </select>
+  </div>
+</section>
+
+<section class="panel" id="allPagesPanel">
+  <h3>Same PDF • Apply Edit to All Pages</h3>
+  <div class="muted">Ek page par text/image/erase edit karein. Phir neeche button dabayein — wahi edit isi PDF ke baaki sabhi pages par same position par lag jayega.</div>
+  <div class="field" style="border:1px solid #2b4168;border-radius:10px;padding:10px;background:#0a1529">
+    <label for="allPagesMode" style="color:#eef5ff;font-weight:700">Apply mode</label>
+    <select id="allPagesMode">
+      <option value="same">1. Same to All Pages</option>
+      <option value="increment">2. Auto Increment Number</option>
+      <option value="random-time">3. Random Time Increment</option>
+      <option value="date-increment">4. Auto Date Increment (+1 day per page)</option>
+    </select>
+    <div id="allPagesModeHelp" class="muted" style="margin-top:7px">Same edit har page par bilkul same rahega.</div>
+    <div id="allPagesTimeSettings" style="display:none;margin-top:8px">
+      <div class="row">
+        <div class="field">
+          <label>Minimum gap (seconds)</label>
+          <input id="allPagesMinGap" type="number" value="1" min="1" max="180">
+        </div>
+        <div class="field">
+          <label>Maximum gap (seconds)</label>
+          <input id="allPagesMaxGap" type="number" value="180" min="1" max="180">
+        </div>
+      </div>
+      <div class="muted">HH:MM ya HH:MM:SS (jaise 03:20 / 03:20:21) mein har page par random seconds add honge; original format same rahega.</div>
+    </div>
+  </div>
+  <button id="applyToAllPages" class="primary" style="width:100%">Apply Current Page Edits to All Pages</button>
+  <div id="allPagesStatus" class="status">Pehle kisi ek page par edit karke Apply Text karein.</div>
+</section>
+
+<section class="panel" id="batchPanel">
+  <h3>Batch Edit • Same Position in Multiple PDFs</h3>
+  <div class="muted">Pehle ek PDF open karke usmein edit karein. Phir baaki same layout wali PDFs select karein.</div>
+  <div class="field">
+    <label>Multiple PDF files (jin par edit apply karna hai)</label>
+    <input id="batchFiles" type="file" accept="application/pdf,.pdf" multiple>
+  </div>
+  <div id="batchFileInfo" class="muted">Abhi koi batch PDF select nahi hai.</div>
+  <div class="field">
+    <label>Apply mode</label>
+    <select id="batchMode">
+      <option value="same">Apply Same — sabhi PDFs mein same text</option>
+      <option value="increment">Auto Increment — {n} ko 001, 002, 003… banayein</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Starting number</label>
+      <input id="batchStart" type="number" value="1" min="0">
+    </div>
+    <div class="field">
+      <label>Digits (001 / 002 / 003)</label>
+      <input id="batchDigits" type="number" value="3" min="1" max="10">
+    </div>
+  </div>
+  <div class="muted">Increment mode mein master PDF ke edit text mein jahan number badalna hai wahan <b>{n}</b> likhein.</div>
+  <button id="batchRun" class="primary" style="width:100%">Apply Master Edit to All &amp; Download ZIP</button>
+  <div id="batchStatus" class="status">Ek master PDF open karke edit karein, phir batch PDFs select karke Apply dabayein.</div>
+</section>
+
+<section class="panel">
+  <h3>Page Manager</h3>
+  <div class="row"><button id="rotate">⟳ Rotate 90°</button><button id="deletePage" class="pink">Delete Page</button></div>
+  <div class="muted" style="margin-top:9px">Rotation aur page deletion exported PDF me apply honge.</div>
+</section>
+
+<section class="panel">
+  <h3>Image / OCR</h3>
+  <input id="imageFile" type="file" accept="image/png,image/jpeg" hidden>
+  <button style="width:100%" onclick="document.getElementById('imageFile').click()">Choose PNG / JPG</button>
+  <div class="row">
+    <div class="field"><label>Image width (pt)</label><input id="imageWidth" type="number" min="1" max="5000" step="1" value="220"></div>
+    <div class="field"><label>Image height (pt)</label><input id="imageHeight" type="number" min="1" max="5000" step="1" value="180"></div>
+  </div>
+  <div class="muted" style="margin-top:8px">Page par kahin bhi click karke image place karein. Width/height yahan set karein ya page par select karke 8 handles se kisi bhi size mein resize karein; drag se position badlein.</div>
+  <div class="field">
+    <label>OCR Language</label>
+    <select id="ocrLang">
+      <option value="eng">English</option>
+      <option value="hin">Hindi</option>
+      <option value="eng+hin">English + Hindi</option>
+    </select>
+  </div>
+</section>
+</aside>
+</div>
+<footer class="html-only-credit" aria-label="Developer credit" style="text-align:center; padding:12px 10px 14px; line-height:1.6;">
+  <div style="font-size:12px; font-weight:700; letter-spacing:1.2px; color:inherit; opacity:.85;">DEVELOPED BY NIRAJ KUMAR</div>
+</footer>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let pdfjsDoc=null, originalBytes=null, pdfDoc=null, pageNum=1, scale=1.35;
+let pageMetrics={}, activeTool='select', selected=null, pageView=null, pageScanReady=false;
+let edits=[], undoStack=[], redoStack=[], pendingImage=null, dragStart=null, overlay=null, pageRotation={};
+let isBold=false, isItalic=false, eyedropTarget=null;
+let activeEditIdx=null, marqueeEl=null;
+let customFontBytes=null, customFontName='';
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PER-WORD & PER-CHARACTER DEEP MEMORY ENGINE
+// ═══════════════════════════════════════════════════════════════════════════
+let wordMemory = {};
+let lineMemory = {};
+let charColorMemory = {};
+
+let userModified = { color: false, bg: false, font: false, size: false, bold: false, italic: false };
+
+const $=id=>document.getElementById(id);
+
+function setMobileTab(tab){
+  document.querySelectorAll('[data-mobile-panel]').forEach(p=>p.classList.toggle('mobile-visible',p.dataset.mobilePanel===tab));
+  document.querySelectorAll('[data-mobile-tab]').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===tab));
+}
+document.querySelectorAll('[data-mobile-tab]').forEach(b=>b.addEventListener('click',()=>setMobileTab(b.dataset.mobileTab)));
+if(window.matchMedia('(max-width:700px)').matches) setMobileTab('canvas');
+window.addEventListener('resize',()=>{
+  if(!window.matchMedia('(max-width:700px)').matches)
+    document.querySelectorAll('[data-mobile-panel]').forEach(p=>p.classList.remove('mobile-visible'));
+});
+
+function status(t){ $('status').textContent=t; }
+function snapshot(){
+  undoStack.push(JSON.stringify({edits, wordMemory, lineMemory, charColorMemory}));
+  if(undoStack.length>60) undoStack.shift();
+  redoStack=[];
+}
+
+function updateFormatButtons(){
+  $('btnBold').classList.toggle('active', isBold);
+  $('btnItalic').classList.toggle('active', isItalic);
+}
+
+$('btnBold').onclick=()=>{
+  isBold=!isBold; userModified.bold=true; updateFormatButtons(); refreshInspectorLive();
+  status('Style updated: '+(isBold?'Bold ON':'Normal (Not Bold)'));
+};
+$('btnItalic').onclick=()=>{
+  isItalic=!isItalic; userModified.italic=true; updateFormatButtons(); refreshInspectorLive();
+  status('Style updated: '+(isItalic?'Italic ON':'Italic OFF'));
+};
+
+function setTool(t){
+  activeTool=t; eyedropTarget=null;
+  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
+  status('Tool selected: '+t.toUpperCase());
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+
+function openColorPicker(id){
+  const el=$(id); if(!el) return;
+  try{ if(typeof el.showPicker==='function') el.showPicker(); else { el.focus(); el.click(); } }
+  catch(e){ el.click(); }
+}
+$('chooseTextColor').onclick=()=>openColorPicker('fontColor');
+$('chooseBgColor').onclick=()=>openColorPicker('eraseColor');
+
+function addSwatches(containerId,inputId,colors){
+  const box=$(containerId); box.innerHTML='';
+  colors.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='swatch'; b.style.background=c; b.title=c;
+    b.onclick=()=>{ $(inputId).value=c; $(inputId).dispatchEvent(new Event('input',{bubbles:true})); };
+    box.appendChild(b);
+  });
+}
+addSwatches('textSwatches','fontColor',['#000000','#111111','#333333','#ffffff','#d62828','#e85d04','#2a9d8f','#0077b6','#1d3557','#7209b7']);
+addSwatches('bgSwatches','eraseColor',['#ffffff','#fdfbf7','#f8f9fa','#f1f3f5','#e9ecef','#fff3cd','#d1e7dd','#cff4fc','#f8d7da','#000000']);
+
+$('fontColor').addEventListener('input',()=>{ userModified.color=true; refreshInspectorLive(); status('Text colour manually changed to '+$('fontColor').value); });
+$('eraseColor').addEventListener('input',()=>{ userModified.bg=true; refreshInspectorLive(); status('Background colour manually changed to '+$('eraseColor').value); });
+$('fontSize').addEventListener('input',()=>{ userModified.size=true; refreshInspectorLive(); });
+$('fontFamily').addEventListener('change',()=>{ userModified.font=true; refreshInspectorLive(); });
+$('customFontFile').addEventListener('change', async e=>{
+  const file=e.target.files && e.target.files[0];
+  if(!file) return;
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(!['ttf','otf'].includes(ext)){ status('Please choose a .ttf or .otf font file.'); return; }
+  try{
+    customFontBytes=await file.arrayBuffer();
+    customFontName=file.name;
+    try{
+      const ff = new FontFace('CustomUploadedFont', customFontBytes.slice(0));
+      await ff.load();
+      document.fonts.add(ff);
+    }catch(_){}
+    $('fontFamily').value='Custom';
+    userModified.font=true;
+    $('fontStatus').textContent='Loaded: '+file.name+' — export will embed this font if compatible.';
+    refreshInspectorLive();
+    status('Custom font loaded.');
+  }catch(err){ customFontBytes=null; status('Font load failed: '+err.message); }
+});
+
+$('file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    originalBytes=await f.arrayBuffer();
+    pdfjsDoc=await pdfjsLib.getDocument({data:originalBytes.slice(0)}).promise;
+    pdfDoc=await PDFLib.PDFDocument.load(originalBytes);
+    pageNum=1; edits=[]; undoStack=[]; redoStack=[]; pageRotation={}; pageMetrics={}; selected=null;
+    wordMemory={}; lineMemory={}; charColorMemory={};
+    $('saveBtn').disabled=false;
+    await renderPage();
+    status('Loaded '+f.name+' ('+pdfjsDoc.numPages+' pages).');
+  }catch(err){
+    status('Could not open PDF: '+err.message);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COLOR SAMPLERS
+// ═══════════════════════════════════════════════════════════════════════════
+function sampleDominantColorOCR(canvas, x, y, width, height, dpr=1){
+  try{
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const sx=Math.max(0,Math.floor(x*dpr));
+    const sy=Math.max(0,Math.floor(y*dpr));
+    const sw=Math.max(1,Math.min(canvas.width-sx,Math.ceil(width*dpr)));
+    const sh=Math.max(1,Math.min(canvas.height-sy,Math.ceil(height*dpr)));
+    const img=ctx.getImageData(sx,sy,sw,sh).data;
+    // Estimate local background from edge rows so stroke brightness is measured relative to exact background
+    let bgR=255, bgG=255, bgB=255;
+    const edgeCounts=new Map();
+    for(let yy=0;yy<sh;yy++) for(let xx=0;xx<sw;xx++){
+      if(yy>1 && yy<sh-2 && xx>1 && xx<sw-2) continue;
+      const i=(yy*sw+xx)*4;
+      if(img[i+3]<180) continue;
+      const k=`${img[i]},${img[i+1]},${img[i+2]}`;
+      edgeCounts.set(k,(edgeCounts.get(k)||0)+1);
+    }
+    let maxEdge=0;
+    for(const [k,cnt] of edgeCounts){ if(cnt>maxEdge){ maxEdge=cnt; [bgR,bgG,bgB]=k.split(',').map(Number); } }
+
+    const pixels=[];
+    for(let i=0;i<img.length;i+=4){
+      const r=img[i],g=img[i+1],b=img[i+2],a=img[i+3];
+      if(a<140) continue;
+      const diff=Math.hypot(r-bgR, g-bgG, b-bgB);
+      if(diff<35) continue;
+      const lum=0.299*r+0.587*g+0.114*b;
+      pixels.push({r,g,b,lum,diff});
+    }
+    if(!pixels.length) return null;
+    // Core stroke pixels (top 35% highest contrast from background, median brightness = exact pre-edit visual brightness)
+    pixels.sort((a,b)=>b.diff-a.diff);
+    const coreCount=Math.max(1, Math.ceil(pixels.length * 0.35));
+    const core=pixels.slice(0, coreCount);
+    core.sort((a,b)=>a.lum-b.lum);
+    // Measure exact pre-edit letter brightness (mean of core stroke pixels weighted toward median)
+    let sumR=0, sumG=0, sumB=0;
+    for(const p of core){ sumR+=p.r; sumG+=p.g; sumB+=p.b; }
+    const avgR=sumR/core.length, avgG=sumG/core.length, avgB=sumB/core.length;
+    const mid=core[Math.floor(core.length/2)];
+    const r=Math.round(mid.r*0.6 + avgR*0.4);
+    const g=Math.round(mid.g*0.6 + avgG*0.4);
+    const b=Math.round(mid.b*0.6 + avgB*0.4);
+    return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
+  }catch(e){return null;}
+}
+
+function sampleExactPdfColours(canvas, x, y, w, h, dpr=1){
+  try{
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const pad=Math.max(2, Math.round(2*dpr));
+    const x0=Math.max(0, Math.floor(x*dpr-pad)), y0=Math.max(0, Math.floor(y*dpr-pad));
+    const x1=Math.min(canvas.width, Math.ceil((x+w)*dpr+pad)), y1=Math.min(canvas.height, Math.ceil((y+h)*dpr+pad));
+    const ww=Math.max(1,x1-x0), hh=Math.max(1,y1-y0);
+    const data=ctx.getImageData(x0,y0,ww,hh).data;
+    const borderCounts=new Map();
+    for(let yy=0;yy<hh;yy++) for(let xx=0;xx<ww;xx++){
+      if(xx>=pad && xx<ww-pad && yy>=pad && yy<hh-pad) continue;
+      const i=(yy*ww+xx)*4; if(data[i+3]<200) continue;
+      const key=`${data[i]},${data[i+1]},${data[i+2]}`;
+      borderCounts.set(key,(borderCounts.get(key)||0)+1);
+    }
+    let bgRgb=[255,255,255], best=0;
+    for(const [key,count] of borderCounts) if(count>best){best=count;bgRgb=key.split(',').map(Number);}
+    const ocrColor=sampleDominantColorOCR(canvas, x, y, w, h, dpr);
+    let inkRgb=[17,17,17];
+    if(ocrColor){
+      inkRgb=[parseInt(ocrColor.slice(1,3),16),parseInt(ocrColor.slice(3,5),16),parseInt(ocrColor.slice(5,7),16)];
+    }
+    const toHex=arr=>'#'+arr.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+    return {text:toHex(inkRgb),bg:toHex(bgRgb)};
+  }catch(e){return {text:'#111111',bg:'#ffffff'};}
+}
+
+function captureCharColors(canvas, wordX, wordY, wordW, wordH, text, fallbackColor, dpr=1, fontSpec='', spacingPx=0){
+  const result=[];
+  if(!text) return result;
+  const charCount=text.length;
+  let glyphWidths=[];
+  let totalGlyphW=0;
+  try{
+    const mc=document.createElement('canvas').getContext('2d');
+    if(fontSpec) mc.font=fontSpec;
+    for(let i=0;i<charCount;i++){
+      const w=Math.max(1, mc.measureText(text[i]).width);
+      glyphWidths.push(w);
+      totalGlyphW+=w;
+    }
+  }catch(_){
+    glyphWidths=Array(charCount).fill(1);
+    totalGlyphW=charCount;
+  }
+  const totalSpacing = Math.max(0, charCount - 1) * spacingPx;
+  const netGlyphArea = Math.max(1, wordW - totalSpacing);
+  const scaleRatio = totalGlyphW > 0 ? (netGlyphArea / totalGlyphW) : 1;
+  let cursorOffset=0;
+  for(let i=0;i<charCount;i++){
+    const charW = glyphWidths[i] * scaleRatio;
+    const cx = wordX + cursorOffset;
+    const sampled = sampleDominantColorOCR(canvas, cx, wordY, Math.max(1, charW), wordH, dpr);
+    result.push({
+      ch: text[i],
+      color: sampled || fallbackColor,
+      relX: cursorOffset,
+      w: charW
+    });
+    cursorOffset += charW + (i < charCount - 1 ? spacingPx : 0);
+  }
+  return result;
+}
+
+function computeReplacementColors(uid, newText, wordSnap, lineColor){
+  const origChars = charColorMemory[uid] || [];
+  const defaultColor = wordSnap?.color || lineColor || '#111111';
+  const colors=[];
+  for(let i=0;i<newText.length;i++){
+    if(i < origChars.length){
+      colors.push({ch: newText[i], color: origChars[i].color || defaultColor});
+    } else if(origChars.length > 0){
+      colors.push({ch: newText[i], color: origChars[origChars.length-1].color || defaultColor});
+    } else {
+      colors.push({ch: newText[i], color: defaultColor});
+    }
+  }
+  return colors;
+}
+
+function detectLines(hitBoxes){
+  const lines=[];
+  const sorted=[...hitBoxes].sort((a,b)=> {
+    const ay=+a.dataset.baselineY, by=+b.dataset.baselineY;
+    if(Math.abs(ay-by)>4) return ay-by;
+    return +a.dataset.x - +b.dataset.x;
+  });
+  for(const box of sorted){
+    const by=+box.dataset.baselineY;
+    const h=+box.dataset.h;
+    let line=lines.find(l=> Math.abs(l.baseline - by) < h*0.5);
+    if(!line){ line={baseline:by, boxes:[]}; lines.push(line); }
+    line.boxes.push(box);
+  }
+  return lines;
+}
+
+function buildLineMemory(pageNumber){
+  if(!overlay) return;
+  const allHits=[...overlay.querySelectorAll('.hit')];
+  const lines=detectLines(allHits);
+  const pageLines=[];
+  for(let i=0;i<lines.length;i++){
+    const words=lines[i].boxes;
+    const lineKey='L'+pageNumber+'_'+i;
+    const colorCounts={}; const bgCounts={};
+    for(const w of words){
+      const uid=w.dataset.uid;
+      const mem=wordMemory[uid];
+      if(!mem) continue;
+      colorCounts[mem.color]=(colorCounts[mem.color]||0)+1;
+      bgCounts[mem.bg]=(bgCounts[mem.bg]||0)+1;
+    }
+    const dominantColor=Object.keys(colorCounts).sort((a,b)=>colorCounts[b]-colorCounts[a])[0] || '#111111';
+    const dominantBg=Object.keys(bgCounts).sort((a,b)=>bgCounts[b]-bgCounts[a])[0] || '#ffffff';
+    const sizes=words.map(w=>+(wordMemory[w.dataset.uid]?.size||12));
+    const medianSize=sizes.sort((a,b)=>a-b)[Math.floor(sizes.length/2)] || 12;
+    for(const w of words){ w.dataset.lineKey=lineKey; }
+    pageLines.push({lineKey, baseline:lines[i].baseline, color:dominantColor, bg:dominantBg, size:medianSize, wordUids:words.map(w=>w.dataset.uid)});
+  }
+  lineMemory[pageNumber]=pageLines;
+}
+
+function detectFontTraits(item, styleObj, canvas, x, y, w, h, bgHex, textHex){
+  const rawName = ((item.fontName||'') + ' ' + (styleObj.fontFamily||'')).toLowerCase();
+  let bold = /bold|black|heavy|demi|semi|extrabold|ultrabold|700|800|900/.test(rawName);
+  let italic = /italic|oblique|slant/.test(rawName);
+  if(!bold && w > 6 && h > 6){
+    try{
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      const x0=Math.max(0,Math.floor(x)), y0=Math.max(0,Math.floor(y));
+      const ww=Math.min(canvas.width-x0, Math.ceil(w)), hh=Math.min(canvas.height-y0, Math.ceil(h));
+      if(ww>4 && hh>4){
+        const data=ctx.getImageData(x0,y0,ww,hh).data;
+        const bg=hexToRgbArr(bgHex);
+        let inkPx=0, minX=ww, maxX=0, minY=hh, maxY=0;
+        for(let yy=0;yy<hh;yy++) for(let xx=0;xx<ww;xx++){
+          const i=(yy*ww+xx)*4;
+          const d=Math.hypot(data[i]-bg[0], data[i+1]-bg[1], data[i+2]-bg[2]);
+          if(d>65){ inkPx++; if(xx<minX) minX=xx; if(xx>maxX) maxX=xx; if(yy<minY) minY=yy; if(yy>maxY) maxY=yy; }
+        }
+        const tightW=Math.max(1, maxX-minX+1);
+        const tightH=Math.max(1, maxY-minY+1);
+        const tightDensity=inkPx/(tightW*tightH);
+        if(tightDensity > 0.36) bold=true;
+      }
+    }catch(e){}
+  }
+  let family='Helvetica';
+  if(/times|serif|georgia|garamond|cambria|palatino/.test(rawName) && !/sans/.test(rawName)) family='TimesRoman';
+  else if(/courier|mono|consolas|menlo|fixed/.test(rawName)) family='Courier';
+  return { bold, italic, family };
+}
+
+
+function resolveCssFontFamily(fontVal, pdfFontFamily){
+  if(pdfFontFamily) return pdfFontFamily;
+  const map = {
+    'Helvetica': 'Helvetica, Arial, sans-serif',
+    'TimesRoman': '"Times New Roman", Times, serif',
+    'Courier': '"Courier New", Courier, monospace',
+    'Arial': 'Arial, Helvetica, sans-serif',
+    'Georgia': 'Georgia, "Times New Roman", serif',
+    'Verdana': 'Verdana, Geneva, sans-serif',
+    'Trebuchet MS': '"Trebuchet MS", Helvetica, sans-serif',
+    'Impact': 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
+    'Comic Sans MS': '"Comic Sans MS", "Comic Sans", cursive, sans-serif',
+    'Custom': customFontName ? `"CustomUploadedFont", sans-serif` : 'sans-serif'
+  };
+  return map[fontVal] || (fontVal ? `"${fontVal}", sans-serif` : 'Helvetica, Arial, sans-serif');
+}
+
+function resolvePdfLibFont(fonts, fontVal, bold, italic, uploadedFont){
+  if(fontVal === 'Custom') return uploadedFont;
+  let key = 'Helvetica';
+  if(fontVal === 'TimesRoman' || fontVal === 'Georgia') key = 'TimesRoman';
+  else if(fontVal === 'Courier') key = 'Courier';
+  const fam = fonts[key] || fonts.Helvetica;
+  return (bold && italic) ? fam.boldItalic : (bold ? fam.bold : (italic ? fam.italic : fam.normal));
+}
+
+function hexToRgbArr(h){
+  return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+}
+
+async function renderPage(){
+  if(!pdfjsDoc) return;
+  pageScanReady=false;
+  const page=await pdfjsDoc.getPage(pageNum);
+  const viewport=page.getViewport({scale, rotation:pageRotation[pageNum]||0});
+  pageMetrics[pageNum]={width:viewport.width, height:viewport.height, rawWidth:viewport.width/scale, rawHeight:viewport.height/scale};
+
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+  canvas.width=viewport.width; canvas.height=viewport.height;
+  await page.render({canvasContext:ctx, viewport}).promise;
+
+  const wrap=document.createElement('div');
+  wrap.className='pagewrap';
+  wrap.style.width=viewport.width+'px';
+  wrap.style.height=viewport.height+'px';
+  wrap.appendChild(canvas);
+
+  overlay=document.createElement('div');
+  overlay.className='hitlayer';
+  wrap.appendChild(overlay);
+
+  const text=await page.getTextContent();
+  let pageWordCount=0;
+  for(const item of text.items){
+    if(!item.str || !item.str.trim()) continue;
+    const tx=pdfjsLib.Util.transform(viewport.transform, item.transform);
+    const fontPx=Math.max(6, Math.hypot(tx[2], tx[3]));
+    const ptSize=+(fontPx / scale).toFixed(2);
+    const w=Math.max(4, item.width * scale);
+    const topY=tx[5] - fontPx * 0.85;
+    const boxH=fontPx * 1.18;
+
+    const span=document.createElement('div');
+    span.className='hit';
+    span.textContent=item.str;
+    span.style.left=tx[4]+'px';
+    span.style.top=topY+'px';
+    span.style.width=w+'px';
+    span.style.height=boxH+'px';
+    span.style.fontSize=fontPx+'px';
+    span.style.lineHeight='1.05';
+    span.style.letterSpacing='0px';
+
+    const st=text.styles[item.fontName]||{};
+    const sampled=sampleExactPdfColours(canvas, tx[4], topY, w, boxH);
+    const traits=detectFontTraits(item, st, canvas, tx[4], topY, w, boxH, sampled.bg, sampled.text);
+
+    let detectedSpacing = 0;
+    try {
+      const measureCanvas=document.createElement('canvas');
+      const mctx=measureCanvas.getContext('2d');
+      const cssFamily=st.fontFamily || 'Arial';
+      mctx.font=`${traits.italic?'italic ':''}${traits.bold?'bold ':''}${fontPx}px ${cssFamily}`;
+      const measured=mctx.measureText(item.str).width;
+      const pdfRunWidth=Math.max(0,item.width*scale);
+      const gaps=Math.max(1,item.str.length-1);
+      detectedSpacing=Math.max(-5,Math.min(20,((pdfRunWidth-measured)/gaps)/scale));
+      if(!Number.isFinite(detectedSpacing)) detectedSpacing=0;
+    } catch(_) { detectedSpacing=0; }
+
+    const wordUid='W'+pageNum+'_'+pageWordCount+'_'+Math.round(tx[4])+'_'+Math.round(topY);
+    pageWordCount++;
+    span.dataset.uid=wordUid;
+    span.dataset.text=item.str;
+    span.dataset.x=tx[4]; span.dataset.y=topY;
+    span.dataset.baselineY=tx[5];
+    span.dataset.w=w; span.dataset.h=boxH;
+    span.dataset.detectedsize=ptSize;
+    span.dataset.textcolor=sampled.text;
+    span.dataset.bgcolor=sampled.bg;
+    span.dataset.fontfamily=traits.family;
+    span.dataset.bold=traits.bold ? '1' : '0';
+    span.dataset.italic=traits.italic ? '1' : '0';
+    span.dataset.letterspacing=detectedSpacing.toFixed(2);
+    span.dataset.pdfjsfont=st.fontFamily || '';
+
+    wordMemory[wordUid]={
+      text:item.str, color:sampled.text, bg:sampled.bg,
+      size:ptSize, bold:traits.bold, italic:traits.italic,
+      family:traits.family, x:tx[4], y:topY, baselineY:tx[5], w, h:boxH,
+      letterSpacing:detectedSpacing, pdfFontFamily:st.fontFamily || '', pageNum
+    };
+    charColorMemory[wordUid]=captureCharColors(canvas, tx[4], topY, w, boxH, item.str, sampled.text);
+
+    span.onpointerdown=ev=>{ ev.stopPropagation(); if(activeTool==='select') selectPdfText(span); };
+    span.onclick=ev=>{ ev.stopPropagation(); if(activeTool==='select') selectPdfText(span); };
+    overlay.appendChild(span);
+  }
+
+  buildLineMemory(pageNum);
+
+  $('workspace').innerHTML='';
+  $('workspace').appendChild(wrap);
+  pageView={page, viewport, canvas, wrap};
+  $('pageLabel').textContent=`Page ${pageNum} / ${pdfjsDoc.numPages}`;
+  $('zoomLabel').textContent=Math.round(scale*100)+'%';
+  $('prev').disabled=pageNum<=1;
+  $('next').disabled=pageNum>=pdfjsDoc.numPages;
+
+  drawEdits();
+
+  wrap.onclick=ev=>{
+    if(eyedropTarget){ sampleFromClick(ev); return; }
+    if(ev.target!==overlay && ev.target!==canvas) return;
+    const r=wrap.getBoundingClientRect();
+    const x=(ev.clientX-r.left)*(viewport.width/r.width);
+    const y=(ev.clientY-r.top)*(viewport.height/r.height);
+    pageClick(x,y,ev);
+  };
+}
+
+function selectPdfText(el){
+  document.querySelectorAll('.hit, .editmark').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+
+  userModified = { color: false, bg: false, font: false, size: false, bold: false, italic: false };
+
+  const uid=el.dataset.uid;
+  const snap=wordMemory[uid] || {};
+  const lineKey=el.dataset.lineKey || '';
+  const lineInfo=(lineMemory[pageNum]||[]).find(l=>l.lineKey===lineKey);
+
+  const exactColor = snap.color || (lineInfo && lineInfo.color) || el.dataset.textcolor;
+  const exactBg = snap.bg || (lineInfo && lineInfo.bg) || el.dataset.bgcolor;
+
+  selected = {
+    uid: uid,
+    text: snap.text || el.dataset.text,
+    x: snap.x !== undefined ? snap.x : +el.dataset.x,
+    y: snap.y !== undefined ? snap.y : +el.dataset.y,
+    baselineY: snap.baselineY !== undefined ? snap.baselineY : +el.dataset.baselineY,
+    w: snap.w !== undefined ? snap.w : +el.dataset.w,
+    h: snap.h !== undefined ? snap.h : +el.dataset.h,
+    page: pageNum,
+    size: snap.size || +el.dataset.detectedsize,
+    color: exactColor, bg: exactBg,
+    font: snap.family || el.dataset.fontfamily,
+    bold: snap.bold !== undefined ? snap.bold : el.dataset.bold === '1',
+    italic: snap.italic !== undefined ? snap.italic : el.dataset.italic === '1',
+    letterSpacing: snap.letterSpacing !== undefined ? snap.letterSpacing : (+el.dataset.letterspacing || 0),
+    pdfFontFamily: snap.pdfFontFamily || el.dataset.pdfjsfont || '',
+    lineKey, lineColor: lineInfo ? lineInfo.color : exactColor,
+    lineBg: lineInfo ? lineInfo.bg : exactBg,
+    editIndex: null
+  };
+
+  $('editText').value = selected.text;
+
+  if($('autoStyle').checked){
+    $('fontSize').value = selected.size;
+    $('fontColor').value = selected.color;
+    $('eraseColor').value = selected.bg;
+    $('fontFamily').value = selected.font;
+    isBold = selected.bold;
+    isItalic = selected.italic;
+    $('letterSpacing').value = selected.letterSpacing.toFixed(2);
+    updateFormatButtons();
+  }
+
+  refreshInspectorLive();
+  if(isMobileView()) setMobileTab('tools');
+  setTimeout(()=>{ $('editText').focus(); $('editText').select(); }, 30);
+  status(`✔ Selected "${selected.text}" (${(charColorMemory[uid]||[]).length} chars colour memory loaded).`);
+}
+
+function selectExistingEdit(idx){
+  const e = edits[idx];
+  if(!e) return;
+  activeEditIdx = idx;
+  if(e.type !== 'text'){
+    selected = null;
+    document.querySelectorAll('.hit, .editmark').forEach(x=>x.classList.remove('selected'));
+    drawEdits();
+    return;
+  }
+  document.querySelectorAll('.hit, .editmark').forEach(x=>x.classList.remove('selected'));
+
+  userModified = { color: false, bg: false, font: false, size: false, bold: false, italic: false };
+
+  selected = {
+    text: e.text, x: e.x * scale, y: e.y * scale,
+    baselineY: (e.baselineY || e.y) * scale,
+    w: (e.origW || e.w || 60) * scale,
+    h: (e.h || e.size*1.2) * scale,
+    page: e.page, size: e.size, color: e.color, bg: e.bg || '#ffffff',
+    font: e.font, bold: !!e.bold, italic: !!e.italic,
+    origText: e.origText || e.text,
+    origSize: e.origSize || e.size,
+    origColor: e.origColor || e.color,
+    origBg: e.origBg || e.bg || '#ffffff',
+    origFont: e.origFont || e.font,
+    origBold: e.origBold !== undefined ? e.origBold : !!e.bold,
+    origItalic: e.origItalic !== undefined ? e.origItalic : !!e.italic,
+    pdfFontFamily: e.pdfFontFamily || '',
+    lineColor: e.lineColor, lineBg: e.lineBg, lineKey: e.lineKey,
+    uid: e.uid, charColors: e.charColors,
+    editIndex: idx, linkedEraseIndex: e.linkedEraseIndex
+  };
+
+  $('editText').value = e.text;
+  $('fontSize').value = e.size;
+  $('fontColor').value = e.color;
+  if(e.bg) $('eraseColor').value = e.bg;
+  $('fontFamily').value = e.font;
+  $('letterSpacing').value = +(e.letterSpacing || 0);
+  isBold = !!e.bold;
+  isItalic = !!e.italic;
+  updateFormatButtons();
+
+  refreshInspectorLive();
+  drawEdits();
+  status('Edited text re-selected.');
+}
+
+function getEffectiveStyle(){
+  if(!selected) return null;
+  const lock = $('autoStyle').checked;
+  const bColor  = selected.origColor || selected.color;
+  const bBg     = selected.origBg    || selected.bg;
+  const bFont   = selected.origFont  || selected.font;
+  const bSize   = selected.origSize  || selected.size;
+  const bBold   = selected.origBold  !== undefined ? selected.origBold : selected.bold;
+  const bItalic = selected.origItalic!== undefined ? selected.origItalic : selected.italic;
+
+  return {
+    before: { color: bColor, bg: bBg, font: bFont, size: bSize, bold: bBold, italic: bItalic },
+    after: {
+      color:  (!lock || userModified.color)  ? $('fontColor').value  : bColor,
+      bg:     (!lock || userModified.bg)     ? $('eraseColor').value : bBg,
+      font:   (!lock || userModified.font)   ? $('fontFamily').value : bFont,
+      size:   (!lock || userModified.size)   ? (+$('fontSize').value || bSize) : bSize,
+      bold:   (!lock || userModified.bold)   ? isBold   : bBold,
+      italic: (!lock || userModified.italic) ? isItalic : bItalic
+    }
+  };
+}
+
+
+function liveSyncSelectedAddedText(){
+  if(activeEditIdx === null || !edits[activeEditIdx]) return;
+  const e = edits[activeEditIdx];
+  if(e.type !== 'text' || !e.isAddedText) return;
+  e.text = $('editText').value;
+  e.size = Math.max(2, +$('fontSize').value || e.size || 12);
+  e.font = $('fontFamily').value;
+  e.color = $('fontColor').value;
+  e.bold = isBold;
+  e.italic = isItalic;
+  e.letterSpacing = +$('letterSpacing').value || 0;
+  e.align = $('align').value;
+  e.baselineY = e.y + e.size * 0.85;
+  e.w = Math.max(16, measureReplacementWidth(e.text || ' ', e.size, e.font, e.bold, e.italic, e.letterSpacing));
+  e.h = Math.max(12, e.size * 1.22);
+  if(selected && selected.editIndex === activeEditIdx){
+    selected.text = e.text; selected.size = e.size; selected.font = e.font;
+    selected.color = e.color; selected.bold = e.bold; selected.italic = e.italic;
+  }
+  drawEdits();
+}
+['editText','fontSize','fontFamily','fontColor','letterSpacing','align'].forEach(id=>{
+  const el = $(id);
+  if(el){
+    el.addEventListener('input', liveSyncSelectedAddedText);
+    el.addEventListener('change', liveSyncSelectedAddedText);
+  }
+});
+$('btnBold').addEventListener('click', liveSyncSelectedAddedText);
+$('btnItalic').addEventListener('click', liveSyncSelectedAddedText);
+
+function refreshInspectorLive(){
+  const eff = getEffectiveStyle();
+  if(!eff) return;
+  const b = eff.before, a = eff.after;
+  const isIdentical = (b.color===a.color && b.bg===a.bg && b.font===a.font && b.size===a.size && b.bold===a.bold && b.italic===a.italic);
+
+  let charGrid='';
+  if(selected && selected.uid && charColorMemory[selected.uid]){
+    const origChars=charColorMemory[selected.uid];
+    const newText = ($('editText') && $('editText').value) || '';
+    const cells = origChars.map((c, i) => {
+      const survives = i < newText.length;
+      if(survives){
+        const newCh = newText[i];
+        const isSame = newCh === c.ch;
+        return `<span class="token-cell${isSame?'':' changed'}" style="color:${c.color};background:${c.color}22" title="${isSame?'unchanged':'replaced'}">${newCh}</span>`;
+      } else {
+        return `<span class="token-cell" style="color:#888;background:#8882;text-decoration:line-through;opacity:.55" title="deleted">${c.ch}</span>`;
+      }
+    }).join('');
+
+    let extra='';
+    if(newText.length > origChars.length){
+      const extraChars = newText.slice(origChars.length);
+      const lastColor = origChars.length ? origChars[origChars.length-1].color : '#111111';
+      extra = extraChars.split('').map(ch => `<span class="token-cell changed" style="color:${lastColor};background:${lastColor}22" title="new (inherited color)">${ch}</span>`).join('');
+    }
+
+    const deletedCount = Math.max(0, origChars.length - newText.length);
+    const addedCount = Math.max(0, newText.length - origChars.length);
+    const badge = deletedCount > 0
+      ? `<div class="badge-info" style="margin-top:6px;border-color:#f472b6;background:#3a1e2e">🗑️ ${deletedCount} char(s) deleted · ${origChars.length}→${newText.length}</div>`
+      : addedCount > 0
+        ? `<div class="badge-info" style="margin-top:6px;border-color:#5ee6a8;background:#0f3324">➕ ${addedCount} char(s) added</div>`
+        : `<div class="badge-info" style="margin-top:6px">🎯 Per-character memory (${origChars.length} chars):</div>`;
+
+    charGrid = `${badge}<div class="token-grid">${cells}${extra}</div>`;
+  }
+
+  $('inspector').innerHTML = `
+    <div class="compare-box">
+      <div class="compare-col">
+        <b>Before (Original)</b>
+        <div>${b.font} • ${b.size}pt</div>
+        <div>${b.bold?'Bold':'Normal'}${b.italic?' Italic':''}</div>
+        <div style="margin-top:3px"><span style="display:inline-block;width:10px;height:10px;background:${b.color};border:1px solid #fff"></span> ${b.color}</div>
+        <div><span style="display:inline-block;width:10px;height:10px;background:${b.bg};border:1px solid #fff"></span> ${b.bg}</div>
+      </div>
+      <div class="compare-col">
+        <b>After (Output)</b>
+        <div>${a.font} • ${a.size}pt</div>
+        <div>${a.bold?'Bold':'Normal'}${a.italic?' Italic':''}</div>
+        <div style="margin-top:3px"><span style="display:inline-block;width:10px;height:10px;background:${a.color};border:1px solid #fff"></span> ${a.color}</div>
+        <div><span style="display:inline-block;width:10px;height:10px;background:${a.bg};border:1px solid #fff"></span> ${a.bg}</div>
+      </div>
+    </div>
+    ${charGrid}
+    <div class="badge-info">${isIdentical ? '✔ Reference formatting applied' : '✎ Custom Style Override Active'}</div>
+  `;
+}
+
+function pageClick(x, y, ev){
+  const ux = x / scale, uy = y / scale;
+  if(activeTool==='add'){
+    snapshot();
+    const sz = Math.max(2, +$('fontSize').value || 16);
+    const txt = $('editText').value || 'New text';
+    const fnt = $('fontFamily').value;
+    const lsp = +$('letterSpacing').value || 0;
+    const initW = Math.max(24, measureReplacementWidth(txt, sz, fnt, isBold, isItalic, lsp));
+    const initH = Math.max(14, sz * 1.22);
+    const idx = edits.length;
+    edits.push({
+      type:'text', page:pageNum, x:ux, y:uy, baselineY:uy + sz*0.85,
+      w:initW, h:initH, isAddedText:true, expandWidth:true,
+      text:txt, size:sz,
+      color:$('fontColor').value, bg:$('eraseColor').value,
+      font:fnt, bold:isBold, italic:isItalic,
+      letterSpacing:lsp, align:$('align').value
+    });
+    activeEditIdx = idx;
+    setTool('select');
+    selectExistingEdit(idx);
+    status('New text added! Drag karke kahin bhi rakhein ya corners se live resize karein.');
+  } else if(activeTool==='image' && pendingImage){
+    snapshot();
+    const idx = edits.length;
+    edits.push({
+      type:'image', page:pageNum, x:ux, y:uy,
+      data:pendingImage.data, mime:pendingImage.mime,
+      w:pendingImage.w, h:pendingImage.h
+    });
+    pendingImage=null;
+    activeEditIdx = idx;
+    setTool('select');
+    drawEdits();
+    status('Image placed! Drag karke move karein ya handles se live resize karein.');
+  } else if(activeTool==='select'){
+    if(activeEditIdx !== null){
+      activeEditIdx = null;
+      drawEdits();
+    }
+  }
+}
+
+
+function attachObjectMoveAndResize(el, idx){
+  const e = edits[idx];
+  if(!e || e.type === 'deletePage') return;
+  el.classList.add('movable');
+  if(activeEditIdx === idx) el.classList.add('selected-obj');
+
+  el.addEventListener('pointerdown', ev=>{
+    if(ev.target.classList.contains('resize-handle') || ev.target.classList.contains('obj-del-badge')) return;
+    if(activeTool !== 'select' && activeTool !== 'add' && activeTool !== 'image') return;
+    ev.stopPropagation();
+    activeEditIdx = idx;
+    if(e.type === 'text'){
+      selectExistingEdit(idx);
+    } else {
+      selected = null;
+      drawEdits();
+    }
+    const startX = ev.clientX, startY = ev.clientY;
+    const origX = e.x, origY = e.y, origBase = e.baselineY;
+    let moved = false;
+
+    const onMove = mv => {
+      const dx = (mv.clientX - startX) / scale;
+      const dy = (mv.clientY - startY) / scale;
+      if(!moved && (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5)){
+        snapshot();
+        moved = true;
+      }
+      if(!moved) return;
+      const maxW = (pageMetrics[pageNum]?.rawWidth || 600);
+      const maxH = (pageMetrics[pageNum]?.rawHeight || 800);
+      e.x = Math.max(0, Math.min(maxW - 4, origX + dx));
+      e.y = Math.max(0, Math.min(maxH - 4, origY + dy));
+      if(e.type === 'text' && origBase !== undefined){
+        e.baselineY = origBase + (e.y - origY);
+      }
+      el.style.left = (e.x * scale) + 'px';
+      const topPos = (e.type === 'text' && e.baselineY ? (e.baselineY - e.size*0.85) : e.y) * scale;
+      el.style.top = topPos + 'px';
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if(moved) drawEdits();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+
+  if(activeEditIdx === idx){
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'obj-del-badge';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Remove this item';
+    delBtn.onpointerdown = ev => ev.stopPropagation();
+    delBtn.onclick = ev => {
+      ev.stopPropagation();
+      snapshot();
+      edits.splice(idx, 1);
+      activeEditIdx = null;
+      selected = null;
+      drawEdits();
+      status('Item removed.');
+    };
+    el.appendChild(delBtn);
+
+    ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{
+      const h = document.createElement('div');
+      h.className = 'resize-handle ' + dir;
+      h.title = 'Drag to resize';
+      h.addEventListener('pointerdown', ev=>{
+        ev.stopPropagation();
+        ev.preventDefault();
+        snapshot();
+        const startX = ev.clientX, startY = ev.clientY;
+        const origX = e.x, origY = e.y;
+        const origW = Math.max(8, e.w || e.origW || 40);
+        const origH = Math.max(8, e.h || (e.size ? e.size * 1.22 : 30));
+        const origSize = e.size || 12;
+
+        const onResize = mv => {
+          const dx = (mv.clientX - startX) / scale;
+          const dy = (mv.clientY - startY) / scale;
+          let nx = origX, ny = origY, nw = origW, nh = origH;
+
+          if(dir.includes('e')) nw = Math.max(8, origW + dx);
+          if(dir.includes('s')) nh = Math.max(8, origH + dy);
+          if(dir.includes('w')){
+            const maxShift = origW - 8;
+            const shift = Math.min(maxShift, dx);
+            nx = Math.max(0, origX + shift);
+            nw = origW - (nx - origX);
+          }
+          if(dir.includes('n')){
+            const maxShift = origH - 8;
+            const shift = Math.min(maxShift, dy);
+            ny = Math.max(0, origY + shift);
+            nh = origH - (ny - origY);
+          }
+
+          if(e.type === 'text'){
+            // Live proportional font-size scaling so text scales crisply without stretching/distortion
+            const ratioH = nh / origH;
+            const ratioW = nw / origW;
+            const ratio = (dir === 'e' || dir === 'w') ? ratioW : ((dir === 'n' || dir === 's') ? ratioH : Math.max(ratioW, ratioH));
+            const newSize = Math.max(4, +(origSize * ratio).toFixed(2));
+            e.size = newSize;
+            e.x = nx;
+            e.y = ny;
+            e.baselineY = ny + newSize * 0.85;
+            const measuredW = measureReplacementWidth(e.text || ' ', newSize, e.font, e.bold, e.italic, e.letterSpacing || 0);
+            e.w = Math.max(12, measuredW);
+            e.origW = e.w;
+            e.h = Math.max(10, newSize * 1.22);
+            $('fontSize').value = newSize;
+            el.style.left = (e.x * scale) + 'px';
+            el.style.top = (e.y * scale) + 'px';
+            el.style.fontSize = (newSize * scale) + 'px';
+            el.style.width = (e.w * scale) + 'px';
+            el.style.height = (e.h * scale) + 'px';
+          } else {
+            e.x = nx; e.y = ny; e.w = nw; e.h = nh;
+            el.style.left = (nx * scale) + 'px';
+            el.style.top = (ny * scale) + 'px';
+            el.style.width = (nw * scale) + 'px';
+            el.style.height = (nh * scale) + 'px';
+          }
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onResize);
+          window.removeEventListener('pointerup', onUp);
+          drawEdits();
+          if(e.type === 'text') refreshInspectorLive();
+        };
+        window.addEventListener('pointermove', onResize);
+        window.addEventListener('pointerup', onUp);
+      });
+      el.appendChild(h);
+    });
+  }
+}
+
+function drawEdits(){
+  if(!overlay) return;
+  overlay.querySelectorAll('.editmark').forEach(n=>n.remove());
+  edits.forEach((e, idx)=>{
+    if(e.page !== pageNum) return;
+    const d=document.createElement('div');
+    d.className='editmark';
+    if((selected && selected.editIndex === idx) || activeEditIdx === idx) d.classList.add('selected');
+
+    if(e.type==='text'){
+      d.classList.add('editable');
+      const topPos = (e.baselineY ? (e.baselineY - e.size*0.85) : e.y) * scale;
+      d.style.left = (e.x * scale) + 'px';
+      d.style.top = topPos + 'px';
+      d.style.color = e.color;
+      d.style.fontSize = (e.size * scale) + 'px';
+      d.style.lineHeight = '1.15';
+      d.style.whiteSpace = 'pre';
+      d.style.fontWeight = e.bold ? 'bold' : 'normal';
+      d.style.fontStyle = e.italic ? 'italic' : 'normal';
+      d.style.letterSpacing = ((e.letterSpacing || 0) * scale) + 'px';
+      d.style.fontFamily = resolveCssFontFamily(e.font, e.pdfFontFamily);
+      const fixedWidth = e.origW || e.w;
+      if(fixedWidth){
+        d.style.width = (fixedWidth * scale) + 'px';
+        d.style.height = ((e.h || e.size*1.18) * scale) + 'px';
+        d.style.overflow = e.expandWidth ? 'visible' : 'hidden';
+        d.style.whiteSpace = 'pre';
+        const inner = document.createElement('span');
+        inner.style.display = 'inline-block';
+        inner.style.whiteSpace = 'pre';
+        if(e.charColors && e.charColors.length === e.text.length){
+          for(const cc of e.charColors){
+            const sp=document.createElement('span');
+            sp.textContent=cc.ch;
+            sp.style.color=cc.color;
+            inner.appendChild(sp);
+          }
+        } else {
+          inner.textContent = e.text;
+        }
+        d.appendChild(inner);
+        try{
+          const mc=document.createElement('canvas').getContext('2d');
+          mc.font=`${e.italic?'italic ':''}${e.bold?'bold ':''}${e.size*scale}px ${d.style.fontFamily}`;
+          const natural=mc.measureText(e.text).width + Math.max(0,e.text.length-1)*(e.letterSpacing||0)*scale;
+          const ratio=e.expandWidth?1:(natural>0?Math.min(1,(fixedWidth*scale)/natural):1);
+          inner.style.transform=`scaleX(${ratio})`;
+          inner.style.transformOrigin='left top';
+        }catch(_){}
+      } else d.textContent = e.text;
+      d.title = 'Drag to move • Drag corners to resize';
+      d.onclick = ev => { ev.stopPropagation(); selectExistingEdit(idx); };
+    } else if(e.type==='erase' || e.type==='rect'){
+      d.style.left = (e.x * scale) + 'px';
+      d.style.top = (e.y * scale) + 'px';
+      d.style.width = (e.w * scale) + 'px';
+      d.style.height = (e.h * scale) + 'px';
+      if(e.patchData && e.usePatch){
+        d.style.backgroundImage = `url(${e.patchData})`;
+        d.style.backgroundSize = '100% 100%';
+      } else {
+        d.style.background = e.color;
+      }
+      d.style.border = e.type==='rect' ? '1.5px solid '+e.stroke : 'none';
+      d.title = 'Click & drag to move or resize';
+    } else if(e.type==='image'){
+      d.style.left = (e.x * scale) + 'px';
+      d.style.top = (e.y * scale) + 'px';
+      d.style.width = (e.w * scale) + 'px';
+      d.style.height = (e.h * scale) + 'px';
+      d.style.backgroundImage = `url(${e.data})`;
+      d.style.backgroundSize = '100% 100%';
+      d.style.backgroundRepeat = 'no-repeat';
+      d.title = 'Drag to move • Drag handles to live resize';
+    }
+    attachObjectMoveAndResize(d, idx);
+    overlay.appendChild(d);
+  });
+}
+
+function measureReplacementWidth(text, sizePt, font, bold, italic, letterSpacing){
+  try{
+    const c=document.createElement('canvas');
+    const ctx=c.getContext('2d');
+    const px=Math.max(1,sizePt*scale);
+    const family=resolveCssFontFamily(font, '');
+    ctx.font=`${italic?'italic ':''}${bold?'bold ':''}${px}px ${family}`;
+    const base=ctx.measureText(text).width/scale;
+    const spacing=Math.max(0,text.length-1)*(letterSpacing||0);
+    return Math.max(1,base+spacing);
+  }catch(_){ return Math.max(1,text.length*sizePt*.52); }
+}
+
+$('applyText').onclick=()=>{
+  if(activeEditIdx !== null && edits[activeEditIdx] && edits[activeEditIdx].type === 'text' && edits[activeEditIdx].isAddedText){
+    snapshot();
+    liveSyncSelectedAddedText();
+    status('✔ Added text updated! Drag ya resize handles se adjust karein.');
+    return;
+  }
+  if(!selected){
+    status('Pehle page par kisi text ko select karein.');
+    return;
+  }
+  snapshot();
+
+  const eff = getEffectiveStyle();
+  const b = eff.before;
+  const a = eff.after;
+  const bgMode = $('bgMode').value;
+
+  const ux = selected.x / scale;
+  const uy = selected.y / scale;
+  const uBaselineY = selected.baselineY / scale;
+  const uw = selected.w / scale;
+  const uh = selected.h / scale;
+  const uOrigX = selected.x / scale;
+
+  const newText = $('editText').value;
+  const currentSpacing = Number.isFinite(selected.letterSpacing) ? selected.letterSpacing : 0;
+  const outputSize = selected.size;
+  const padX = 0.04, padY = 0.08;
+
+  // ═══ DELETION-AWARE WIDTH ═══
+  const newTextWidth = measureReplacementWidth(newText, outputSize, a.font, a.bold, a.italic, currentSpacing);
+  const eraseW = Math.max(uw, newTextWidth) + padX * 2;
+  const eraseH = uh + padY * 2;
+  const eraseX = Math.max(0, uOrigX - padX);
+  const eraseY = Math.max(0, uy - padY);
+
+  // ═══ PER-CHARACTER COLOR ═══
+  const uid = selected.uid;
+  let finalCharColors = null;
+  if(uid && charColorMemory[uid] && charColorMemory[uid].length > 0 && !userModified.color){
+    finalCharColors = computeReplacementColors(uid, newText, wordMemory[uid], selected.lineColor);
+  }
+
+  const inheritedColor = (selected.lineColor && !userModified.color) ? selected.lineColor : a.color;
+  const inheritedBg = (selected.lineBg && !userModified.bg) ? selected.lineBg : a.bg;
+
+  let dominantColor = inheritedColor;
+  if(finalCharColors && finalCharColors.length){
+    const uniqueColors=[...new Set(finalCharColors.map(c=>c.color))];
+    if(uniqueColors.length===1) dominantColor=uniqueColors[0];
+  }
+
+  const origTextLen = (selected.text||'').length;
+  const wasDeletion = newText.length < origTextLen;
+  const deletedCount = origTextLen - newText.length;
+
+  if(selected.editIndex !== null && selected.editIndex !== undefined){
+    const tEdit = edits[selected.editIndex];
+    tEdit.text = newText;
+    tEdit.origW = newTextWidth;
+    tEdit.w = newTextWidth;
+    tEdit.expandWidth = true;
+    tEdit.size = outputSize;
+    tEdit.color = dominantColor;
+    tEdit.bg = inheritedBg;
+    tEdit.font = a.font;
+    tEdit.bold = a.bold;
+    tEdit.italic = a.italic;
+    tEdit.align = $('align').value;
+    tEdit.letterSpacing = currentSpacing;
+    tEdit.pdfFontFamily = selected.pdfFontFamily || tEdit.pdfFontFamily || '';
+    tEdit.lineColor = selected.lineColor;
+    tEdit.lineBg = selected.lineBg;
+    tEdit.lineKey = selected.lineKey;
+    tEdit.uid = uid;
+    if(finalCharColors) tEdit.charColors = finalCharColors;
+
+    if(tEdit.linkedEraseIndex !== undefined && edits[tEdit.linkedEraseIndex]){
+      const er = edits[tEdit.linkedEraseIndex];
+      if(bgMode === 'transparent'){ er.color = 'transparent'; er.usePatch = false; }
+      else {
+        er.color = inheritedBg;
+        er.x = eraseX; er.y = eraseY;
+        er.w = eraseW; er.h = eraseH;
+      }
+    }
+  } else {
+    let eraseIdx = undefined;
+    if(bgMode !== 'transparent'){
+      eraseIdx = edits.length;
+      edits.push({
+        type: 'erase', page: selected.page,
+        x: eraseX, y: eraseY,
+        w: eraseW, h: eraseH,
+        color: inheritedBg, usePatch: false
+      });
+    }
+    const newEdit = {
+      type: 'text', page: selected.page,
+      x: uOrigX, y: uy, baselineY: uBaselineY,
+      origW: newTextWidth, w: newTextWidth, h: uh, expandWidth: true,
+      text: newText, size: outputSize, color: dominantColor, bg: inheritedBg,
+      font: a.font, bold: a.bold, italic: a.italic,
+      origText: selected.text, origSize: b.size, origColor: b.color,
+      origBg: b.bg, origFont: b.font, origBold: b.bold, origItalic: b.italic,
+      align: $('align').value, letterSpacing: currentSpacing,
+      pdfFontFamily: selected.pdfFontFamily || '',
+      lineColor: selected.lineColor, lineBg: selected.lineBg, lineKey: selected.lineKey,
+      uid: uid, linkedEraseIndex: eraseIdx
+    };
+    if(finalCharColors) newEdit.charColors = finalCharColors;
+    edits.push(newEdit);
+  }
+
+  selected = null;
+  document.querySelectorAll('.hit, .editmark').forEach(x=>x.classList.remove('selected'));
+  drawEdits();
+
+  if(wasDeletion){
+    status(`✔ ${deletedCount} character(s) deleted. Erase box covers full original width. Remaining ${newText.length} chars keep exact colors.`);
+  } else {
+    const charInfo = finalCharColors ? `${finalCharColors.length} chars preserved with individual colors` : 'uniform color';
+    status(`✔ Applied — ${charInfo}.`);
+  }
+};
+
+$('cancelEdit').onclick=()=>{
+  selected=null;
+  $('editText').value='';
+  document.querySelectorAll('.hit, .editmark').forEach(x=>x.classList.remove('selected'));
+  $('inspector').textContent='Kisi text par click karke uska Before aur After style dekhein.';
+};
+
+$('prev').onclick=()=>{ if(pageNum>1){ pageNum--; selected=null; renderPage(); } };
+$('next').onclick=()=>{ if(pageNum<pdfjsDoc.numPages){ pageNum++; selected=null; renderPage(); } };
+$('zoomIn').onclick=()=>{ scale=Math.min(3.0, +(scale+0.15).toFixed(2)); renderPage(); };
+$('zoomOut').onclick=()=>{ scale=Math.max(0.5, +(scale-0.15).toFixed(2)); renderPage(); };
+
+// Advanced desktop convenience: fit the current PDF page to the available canvas width.
+$('fitWidthBtn').onclick=async()=>{
+  if(!pdfjsDoc) return;
+  try{
+    const page=await pdfjsDoc.getPage(pageNum);
+    const viewport=page.getViewport({scale:1,rotation:pageRotation[pageNum]||0});
+    const workspace=$('workspace');
+    const available=Math.max(240,workspace.clientWidth-44);
+    scale=Math.max(0.5,Math.min(3.0,+(available/viewport.width).toFixed(2)));
+    await renderPage();
+    status('Page fitted to workspace width.');
+  }catch(err){status('Fit width failed: '+err.message);}
+};
+
+// Advanced convenience: drag and drop a PDF directly onto the preview workspace.
+const dropWorkspace=$('workspace');
+dropWorkspace.addEventListener('dragover',e=>{
+  e.preventDefault();
+  dropWorkspace.style.outline='2px dashed var(--cyan)';
+});
+dropWorkspace.addEventListener('dragleave',()=>{
+  dropWorkspace.style.outline='none';
+});
+dropWorkspace.addEventListener('drop',async e=>{
+  e.preventDefault();
+  dropWorkspace.style.outline='none';
+  const file=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(!file || !(file.type==='application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) return;
+  try{
+    originalBytes=await file.arrayBuffer();
+    pdfjsDoc=await pdfjsLib.getDocument({data:originalBytes.slice(0)}).promise;
+    pdfDoc=await PDFLib.PDFDocument.load(originalBytes);
+    pageNum=1; edits=[]; undoStack=[]; redoStack=[]; pageRotation={}; pageMetrics={}; selected=null;
+    wordMemory={}; lineMemory={}; charColorMemory={};
+    $('saveBtn').disabled=false;
+    await renderPage();
+    status('Loaded '+file.name+' ('+pdfjsDoc.numPages+' pages).');
+  }catch(err){status('Could not open PDF: '+err.message);}
+});
+
+$('undo').onclick=()=>{
+  if(!undoStack.length) return;
+  redoStack.push(JSON.stringify({edits, wordMemory, lineMemory, charColorMemory}));
+  const st=JSON.parse(undoStack.pop());
+  edits=st.edits; wordMemory=st.wordMemory; lineMemory=st.lineMemory; charColorMemory=st.charColorMemory;
+  selected=null; drawEdits();
+  status('Undo complete.');
+};
+$('redo').onclick=()=>{
+  if(!redoStack.length) return;
+  undoStack.push(JSON.stringify({edits, wordMemory, lineMemory, charColorMemory}));
+  const st=JSON.parse(redoStack.pop());
+  edits=st.edits; wordMemory=st.wordMemory; lineMemory=st.lineMemory; charColorMemory=st.charColorMemory;
+  selected=null; drawEdits();
+  status('Redo complete.');
+};
+
+$('rotate').onclick=()=>{
+  if(!pdfjsDoc) return;
+  pageRotation[pageNum]=((pageRotation[pageNum]||0)+90)%360;
+  renderPage();
+  status('Page rotated 90°.');
+};
+
+$('deletePage').onclick=()=>{
+  if(!pdfDoc || pdfDoc.getPageCount()<2){ status('Single page PDF ko delete nahi kar sakte.'); return; }
+  if(!confirm('Current page ko exported PDF se delete karein?')) return;
+  snapshot();
+  edits.push({type:'deletePage', page:pageNum});
+  status('Page marked for deletion on export.');
+};
+
+$('imageFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const data=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f); });
+  const im=new Image();
+  im.onload=()=>{ const w=Math.max(1,Math.min(5000,Number($('imageWidth').value)||220)); const h=Math.max(1,Math.min(5000,Number($('imageHeight').value)||180)); pendingImage={ data, mime:f.type, w, h }; setTool('image'); status(`Image ready (${w} × ${h} pt). Page par kahin bhi click karein; baad mein handles se resize kar sakte hain.`); };
+  im.src=data;
+};
+
+function sampleFromClick(ev){
+  if(!pageView || !eyedropTarget) return;
+  const r=pageView.canvas.getBoundingClientRect();
+  const x=Math.max(0, Math.min(pageView.canvas.width-1, (ev.clientX-r.left)*pageView.canvas.width/r.width));
+  const y=Math.max(0, Math.min(pageView.canvas.height-1, (ev.clientY-r.top)*pageView.canvas.height/r.height));
+  const px=pageView.canvas.getContext('2d').getImageData(x,y,1,1).data;
+  const hex='#'+[px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(eyedropTarget==='bg'){ $('eraseColor').value=hex; userModified.bg=true; status('Background colour picked: '+hex); }
+  else { $('fontColor').value=hex; userModified.color=true; status('Text ink colour picked: '+hex); }
+  refreshInspectorLive();
+  eyedropTarget=null;
+  setTool('select');
+}
+
+$('eyedrop').onclick=()=>{ if(!pageView) return; eyedropTarget='bg'; status('Page par kisi bhi background area par click karein...'); };
+$('eyedropText').onclick=()=>{ if(!pageView) return; eyedropTarget='text'; status('Page par kisi bhi text ke ink pixel par click karein...'); };
+
+$('workspace').addEventListener('pointerdown',e=>{
+  if(!pageView || !['erase','rect'].includes(activeTool)) return;
+  e.preventDefault();
+  const r=pageView.wrap.getBoundingClientRect();
+  const sx = Math.max(0, Math.min(pageView.viewport.width, (e.clientX-r.left)*pageView.viewport.width/r.width));
+  const sy = Math.max(0, Math.min(pageView.viewport.height, (e.clientY-r.top)*pageView.viewport.height/r.height));
+  dragStart={ x:sx, y:sy };
+  if(marqueeEl) marqueeEl.remove();
+  marqueeEl = document.createElement('div');
+  marqueeEl.className = 'draw-marquee';
+  marqueeEl.style.left = sx + 'px';
+  marqueeEl.style.top = sy + 'px';
+  marqueeEl.style.width = '0px';
+  marqueeEl.style.height = '0px';
+  if(activeTool === 'erase'){
+    marqueeEl.style.background = $('eraseColor').value;
+    marqueeEl.style.outline = '1.5px dashed #185abd';
+  } else {
+    marqueeEl.style.background = $('eraseColor').value + '55';
+    marqueeEl.style.border = '2px solid ' + $('fontColor').value;
+  }
+  overlay.appendChild(marqueeEl);
+});
+
+window.addEventListener('pointermove',e=>{
+  if(!dragStart || !pageView || !marqueeEl) return;
+  const r=pageView.wrap.getBoundingClientRect();
+  const cx = Math.max(0, Math.min(pageView.viewport.width, (e.clientX-r.left)*pageView.viewport.width/r.width));
+  const cy = Math.max(0, Math.min(pageView.viewport.height, (e.clientY-r.top)*pageView.viewport.height/r.height));
+  const lx = Math.min(cx, dragStart.x), ty = Math.min(cy, dragStart.y);
+  const w = Math.abs(cx - dragStart.x), h = Math.abs(cy - dragStart.y);
+  marqueeEl.style.left = lx + 'px';
+  marqueeEl.style.top = ty + 'px';
+  marqueeEl.style.width = w + 'px';
+  marqueeEl.style.height = h + 'px';
+});
+
+window.addEventListener('pointerup',e=>{
+  if(!dragStart || !pageView) return;
+  if(marqueeEl){ marqueeEl.remove(); marqueeEl = null; }
+  const r=pageView.wrap.getBoundingClientRect();
+  const x = Math.max(0, Math.min(pageView.viewport.width, (e.clientX-r.left)*pageView.viewport.width/r.width));
+  const y = Math.max(0, Math.min(pageView.viewport.height, (e.clientY-r.top)*pageView.viewport.height/r.height));
+  const a=dragStart; dragStart=null;
+  const w=Math.abs(x-a.x), h=Math.abs(y-a.y);
+  if(w<3 || h<3) return;
+  snapshot();
+  const idx = edits.length;
+  const toolUsed = activeTool;
+  edits.push({
+    type: toolUsed==='erase'?'erase':'rect', page: pageNum,
+    x: Math.min(x,a.x)/scale, y: Math.min(y,a.y)/scale,
+    w: w/scale, h: h/scale,
+    color: $('eraseColor').value, stroke: $('fontColor').value
+  });
+  activeEditIdx = idx;
+  setTool('select');
+  drawEdits();
+  status(toolUsed==='erase'?'Area erased! Handles se size ya position adjust karein.':'Rectangle added! Handles se move ya resize karein.');
+});
+
+document.querySelector('[data-tool="ocr"]').onclick=async()=>{
+  if(!pageView) return;
+  try{
+    status('Scanning page text and building deep per-character memory...');
+    $('prog').style.width='12%';
+
+    let nativeHits=[...overlay.querySelectorAll('.hit')];
+    if(nativeHits.length){
+      pageScanReady=true;
+      buildLineMemory(pageNum);
+      $('prog').style.width='100%';
+      setTool('select');
+      const totalChars=Object.values(charColorMemory).reduce((s,c)=>s+c.length,0);
+      status(`✔ Deep scan complete: ${nativeHits.length} words, ${totalChars} characters remembered with individual colors.`);
+      return;
+    }
+
+    const lang=$('ocrLang').value;
+    const result=await Tesseract.recognize(pageView.canvas, lang, {
+      logger:m=>{ if(m.progress) $('prog').style.width=Math.round(12+m.progress*78)+'%'; }
+    });
+    let count=0;
+    result.data.words.filter(w=>w.text.trim()).forEach((w, idx)=>{
+      let bx=w.bbox.x0, by=w.bbox.y0, bw=w.bbox.x1-w.bbox.x0, bh=w.bbox.y1-w.bbox.y0;
+      try{
+        const ctx=pageView.canvas.getContext('2d',{willReadFrequently:true});
+        const x0=Math.max(0,Math.floor(bx)), y0=Math.max(0,Math.floor(by));
+        const ww=Math.max(1,Math.min(pageView.canvas.width-x0,Math.ceil(bw)));
+        const hh=Math.max(1,Math.min(pageView.canvas.height-y0,Math.ceil(bh)));
+        const dat=ctx.getImageData(x0,y0,ww,hh).data;
+        let minX=ww,minY=hh,maxX=-1,maxY=-1;
+        for(let yy=1;yy<hh-1;yy++) for(let xx=1;xx<ww-1;xx++){
+          const k=(yy*ww+xx)*4;
+          const lum=(dat[k]*.299+dat[k+1]*.587+dat[k+2]*.114);
+          if(Math.abs(lum-255)>55){minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);}
+        }
+        if(maxX>=minX && maxY>=minY){ bx=x0+minX; by=y0+minY; bw=maxX-minX+1; bh=maxY-minY+1; }
+      }catch(_){}
+      const sampled=sampleExactPdfColours(pageView.canvas,bx,by,bw,bh);
+      const traits=detectFontTraits({fontName:''},{},pageView.canvas,bx,by,bw,bh,sampled.bg,sampled.text);
+      const d=document.createElement('div');
+      d.className='hit'; d.textContent=w.text;
+      d.style.left=bx+'px'; d.style.top=by+'px'; d.style.width=bw+'px'; d.style.height=bh+'px';
+      const uid='OW'+pageNum+'_'+idx+'_'+Math.round(bx)+'_'+Math.round(by);
+      d.dataset.uid=uid;
+      d.dataset.text=w.text; d.dataset.x=bx; d.dataset.y=by;
+      d.dataset.baselineY=by+bh*.84; d.dataset.w=bw; d.dataset.h=bh;
+      d.dataset.detectedsize=Math.max(6,+(bh/scale*.9).toFixed(2));
+      d.dataset.textcolor=sampled.text; d.dataset.bgcolor=sampled.bg;
+      d.dataset.fontfamily=traits.family; d.dataset.bold=traits.bold?'1':'0'; d.dataset.italic='0';
+      d.dataset.letterspacing='0'; d.dataset.scanLocked='1'; d.dataset.ocrFallback='1';
+      wordMemory[uid]={
+        text:w.text, color:sampled.text, bg:sampled.bg,
+        size:+d.dataset.detectedsize, bold:traits.bold, italic:false,
+        family:traits.family, x:bx, y:by, baselineY:by+bh*.84, w:bw, h:bh,
+        letterSpacing:0, pdfFontFamily:'', pageNum
+      };
+      charColorMemory[uid]=captureCharColors(pageView.canvas, bx, by, bw, bh, w.text, sampled.text);
+      d.onpointerdown=ev=>{ev.stopPropagation();if(activeTool==='select')selectPdfText(d);};
+      d.onclick=ev=>{ev.stopPropagation();if(activeTool==='select')selectPdfText(d);};
+      overlay.appendChild(d); count++;
+    });
+    buildLineMemory(pageNum);
+    pageScanReady=true;
+    $('prog').style.width='100%'; setTool('select');
+    status(`OCR complete: ${count} words with per-character memory.`);
+  }catch(e){ status('OCR error: '+e.message); }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EXPORT — per-character colors preserved
+// ═══════════════════════════════════════════════════════════════════════════
+$('saveBtn').onclick=async()=>{
+  if(!originalBytes) return;
+  try{
+    status('Exporting edited PDF with per-character colors...');
+    const out=await PDFLib.PDFDocument.load(originalBytes);
+    const pages=out.getPages();
+
+    if(typeof fontkit !== 'undefined' && out.registerFontkit) out.registerFontkit(fontkit);
+    let uploadedFont=null;
+    if(customFontBytes){
+      if(typeof fontkit === 'undefined' || !out.registerFontkit) throw new Error('Font embedding library could not load.');
+      uploadedFont=await out.embedFont(customFontBytes,{subset:true});
+    }
+
+    const fonts = {
+      Helvetica: {
+        normal: await out.embedFont(PDFLib.StandardFonts.Helvetica),
+        bold: await out.embedFont(PDFLib.StandardFonts.HelveticaBold),
+        italic: await out.embedFont(PDFLib.StandardFonts.HelveticaOblique),
+        boldItalic: await out.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique)
+      },
+      TimesRoman: {
+        normal: await out.embedFont(PDFLib.StandardFonts.TimesRoman),
+        bold: await out.embedFont(PDFLib.StandardFonts.TimesRomanBold),
+        italic: await out.embedFont(PDFLib.StandardFonts.TimesRomanItalic),
+        boldItalic: await out.embedFont(PDFLib.StandardFonts.TimesRomanBoldItalic)
+      },
+      Courier: {
+        normal: await out.embedFont(PDFLib.StandardFonts.Courier),
+        bold: await out.embedFont(PDFLib.StandardFonts.CourierBold),
+        italic: await out.embedFont(PDFLib.StandardFonts.CourierOblique),
+        boldItalic: await out.embedFont(PDFLib.StandardFonts.CourierBoldOblique)
+      }
+    };
+
+    const deleteSet=new Set(edits.filter(e=>e.type==='deletePage').map(e=>e.page-1));
+    for(let i=pages.length-1; i>=0; i--){
+      if(deleteSet.has(i) && out.getPageCount()>1) out.removePage(i);
+    }
+
+    for(const [pStr, rot] of Object.entries(pageRotation)){
+      const idx=Number(pStr)-1;
+      if(!deleteSet.has(idx) && idx<out.getPageCount() && rot){
+        const p=out.getPages()[idx];
+        p.setRotation(PDFLib.degrees(((p.getRotation().angle||0)+rot)%360));
+      }
+    }
+
+    for(const e of edits){
+      if(e.type==='deletePage') continue;
+      const idx=e.page-1;
+      if(deleteSet.has(idx) || idx>=out.getPageCount()) continue;
+      const p=out.getPages()[idx];
+      const sz=p.getSize();
+      const metric=pageMetrics[e.page] || {rawWidth:sz.width, rawHeight:sz.height};
+      const sx=sz.width / metric.rawWidth;
+      const sy=sz.height / metric.rawHeight;
+      const x = e.x * sx;
+
+      if((e.type==='erase' || e.type==='rect') && e.color !== 'transparent'){
+        if(e.usePatch && e.patchData){
+          const pBytes=await (await fetch(e.patchData)).arrayBuffer();
+          const pImg=await out.embedPng(pBytes);
+          p.drawImage(pImg, {
+            x, y: sz.height - (e.y + e.h) * sy,
+            width: e.w * sx, height: e.h * sy
+          });
+        } else {
+          p.drawRectangle({
+            x, y: sz.height - (e.y + e.h) * sy,
+            width: e.w * sx, height: e.h * sy,
+            color: PDFLib.rgb(...hexRgb(e.color)),
+            borderColor: e.type==='rect' ? PDFLib.rgb(...hexRgb(e.stroke)) : undefined,
+            borderWidth: e.type==='rect' ? 1 : 0
+          });
+        }
+      }
+      if(e.type==='text'){
+        const font = resolvePdfLibFont(fonts, e.font, e.bold, e.italic, uploadedFont);
+        if(!font) throw new Error('Selected custom font missing.');
+        const fontSize = e.size * sy;
+        const baselineY = e.baselineY ? (sz.height - e.baselineY * sy) : (sz.height - e.y * sy - fontSize * 0.85);
+        const charSpace = (e.letterSpacing || 0) * sx;
+        const naturalW = font.widthOfTextAtSize(e.text, fontSize) + Math.max(0,e.text.length-1)*charSpace;
+        const fixedW = (e.origW || e.w) ? (e.origW || e.w) * sx : 0;
+        const xScale = !e.expandWidth && fixedW > 0 && naturalW > 0 ? fixedW / naturalW : 1;
+
+        // PER-CHARACTER EXPORT
+        if(e.charColors && e.charColors.length === e.text.length){
+          let cursorX = 0;
+          for(let i=0;i<e.text.length;i++){
+            const cc=e.charColors[i];
+            const chWidth = font.widthOfTextAtSize(cc.ch, fontSize);
+            if(!e.expandWidth && fixedW > 0 && Number.isFinite(xScale) && xScale > 0){
+              p.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(xScale,0,0,1,x,0));
+              p.drawText(cc.ch, {x:cursorX,y:baselineY,color:PDFLib.rgb(...hexRgb(cc.color)),size:fontSize,font,characterSpacing:charSpace});
+              p.pushOperators(PDFLib.popGraphicsState());
+            } else {
+              p.drawText(cc.ch, {x:x+cursorX,y:baselineY,color:PDFLib.rgb(...hexRgb(cc.color)),size:fontSize,font,characterSpacing:charSpace});
+            }
+            cursorX += chWidth + charSpace;
+          }
+        } else {
+          if(!e.expandWidth && fixedW > 0 && Number.isFinite(xScale) && xScale > 0){
+            p.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(xScale,0,0,1,x,0));
+            p.drawText(e.text, {x:0,y:baselineY,color:PDFLib.rgb(...hexRgb(e.color)),size:fontSize,font,characterSpacing:charSpace});
+            p.pushOperators(PDFLib.popGraphicsState());
+          } else {
+            p.drawText(e.text, {x,y:baselineY,color:PDFLib.rgb(...hexRgb(e.color)),size:fontSize,font,characterSpacing:charSpace});
+          }
+        }
+      }
+      if(e.type==='image'){
+        const data=await (await fetch(e.data)).arrayBuffer();
+        const img=e.mime==='image/png' ? await out.embedPng(data) : await out.embedJpg(data);
+        p.drawImage(img, {
+          x, y: sz.height - (e.y + e.h) * sy,
+          width: e.w * sx, height: e.h * sy
+        });
+      }
+    }
+
+    const bytes=await out.save();
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='Edited_PDF_Same_Style_Pro.pdf';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    status('✔ Export successful! Per-character colors preserved.');
+  }catch(e){
+    status('Export failed: '+e.message);
+  }
+};
+
+$('allPagesMode').onchange=()=>{
+  const mode=$('allPagesMode').value;
+  $('allPagesTimeSettings').style.display=mode==='random-time'?'block':'none';
+  $('allPagesModeHelp').textContent=mode==='same'
+    ? 'Same edit har page par bilkul same rahega.'
+    : mode==='increment'
+      ? 'Text mein pehla number increment hoga: 025 → 026 → 027.'
+      : mode==='random-time'
+        ? 'HH:MM aur HH:MM:SS dono supported hain; har page par random time gap add hoga aur format same rahega.'
+        : 'DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY ya YYYY-MM-DD date har agle page par +1 din hogi.';
+};
+
+$('applyToAllPages').onclick=()=>{
+  const outStatus=$('allPagesStatus');
+  if(!pdfjsDoc || !originalBytes){outStatus.textContent='Pehle ek PDF open karein.';return;}
+  const pageTotal=pdfjsDoc.numPages;
+  if(pageTotal<2){outStatus.textContent='Is PDF mein sirf ek page hai.';return;}
+  const sourceEdits=edits.filter(e=>e.page===pageNum && e.type!=='deletePage' && !e._allPagesClone);
+  if(!sourceEdits.length){outStatus.textContent='Current page par koi edit nahi mila.';return;}
+  const mode=$('allPagesMode').value;
+  const autoNumber=mode==='increment';
+  const randomTime=mode==='random-time';
+  const dateIncrement=mode==='date-increment';
+  const minGap=Math.max(1,Math.min(180,Number.parseInt($('allPagesMinGap').value,10)||1));
+  const maxGap=Math.max(1,Math.min(180,Number.parseInt($('allPagesMaxGap').value,10)||180));
+  if(randomTime && minGap>maxGap){outStatus.textContent='Minimum gap > maximum gap.';return;}
+  // Accept both 24-hour HH:MM and HH:MM:SS. Keep the original format on output.
+  const timePattern=/\b(\d{2}):(\d{2})(?::(\d{2}))?\b/;
+  const validTimeMatch=text=>{
+    const m=String(text||'').match(timePattern);
+    return !!m && Number(m[1])<=23 && Number(m[2])<=59 && (m[3]===undefined || Number(m[3])<=59);
+  };
+  if(randomTime && !sourceEdits.some(e=>e.type==='text' && validTimeMatch(e.text))){
+    outStatus.textContent='Random Time ke liye valid 24-hour HH:MM ya HH:MM:SS format zaroori hai (jaise 09:45 ya 09:45:30).';return;
+  }
+  const datePattern=/(\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b)/;
+  if(dateIncrement && !sourceEdits.some(e=>e.type==='text' && datePattern.test(String(e.text||'')))){
+    outStatus.textContent='Auto Date ke liye DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY ya YYYY-MM-DD format zaroori hai.';return;
+  }
+  snapshot();
+  edits=edits.filter(e=>!e._allPagesClone);
+  const timeOffsets={[pageNum]:0};
+  if(randomTime){
+    let acc=0;
+    for(let pg=pageNum+1;pg<=pageTotal;pg++){
+      acc+=Math.floor(Math.random()*(maxGap-minGap+1))+minGap;
+      timeOffsets[pg]=acc;
+    }
+    acc=0;
+    for(let pg=pageNum-1;pg>=1;pg--){
+      acc-=Math.floor(Math.random()*(maxGap-minGap+1))+minGap;
+      timeOffsets[pg]=acc;
+    }
+  }
+  for(let pg=1;pg<=pageTotal;pg++){
+    if(pg===pageNum) continue;
+    for(const e of sourceEdits){
+      const clone={...e,page:pg,_allPagesClone:true};
+      delete clone.linkedEraseIndex;
+      if(clone.type==='text'){
+        if(dateIncrement){
+          const offset=pg-pageNum;
+          clone.text=String(clone.text||'').replace(datePattern,match=>{
+            let y,m,d,sep='-';
+            if(/^\d{4}-/.test(match)){ const a=match.split('-'); y=+a[0];m=+a[1];d=+a[2]; }
+            else { sep=match.includes('/')?'/':(match.includes('.')?'.':'-'); const a=match.split(/[\/.-]/); d=+a[0];m=+a[1];y=+a[2]; }
+            const dt=new Date(Date.UTC(y,m-1,d+offset));
+            const yy=dt.getUTCFullYear(), mm=String(dt.getUTCMonth()+1).padStart(2,'0'), dd=String(dt.getUTCDate()).padStart(2,'0');
+            return /^\d{4}-/.test(match)?`${yy}-${mm}-${dd}`:`${dd}${sep}${mm}${sep}${yy}`;
+          });
+        } else if(randomTime){
+          const delta=timeOffsets[pg]||0;
+          clone.text=String(clone.text||'').replace(timePattern,(match,hh,mm,ss)=>{
+            // HH:MM has minute precision; HH:MM:SS retains second precision.
+            let total=Number(hh)*3600+Number(mm)*60+(ss===undefined?0:Number(ss))+delta;
+            if(ss===undefined) total=Math.round(total/60)*60;
+            total=((total%86400)+86400)%86400; // wrap safely across midnight
+            const h=Math.floor(total/3600);
+            const m=Math.floor((total%3600)/60);
+            const sec=total%60;
+            const base=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+            return ss===undefined ? base : base+':'+String(sec).padStart(2,'0');
+          });
+        } else if(autoNumber){
+          const offset=pg-pageNum;
+          clone.text=String(clone.text||'').replace(/\b\d+\b/,match=>{
+            const next=Math.max(0,Number(match)+offset);
+            return String(next).padStart(match.length,'0');
+          });
+        }
+      }
+      edits.push(clone);
+    }
+  }
+  selected=null; drawEdits();
+  outStatus.textContent=`✔ ${sourceEdits.length} edit(s) baaki ${pageTotal-1} pages par apply ho gaye${randomTime?' (HH:MM / HH:MM:SS supported)':''}${dateIncrement?' (dates +1 day per page)':''}.`;
+};
+
+$('batchFiles').addEventListener('change',()=>{
+  const files=[...$('batchFiles').files];
+  $('batchFileInfo').textContent=files.length
+    ? files.length+' PDF file(s) selected: '+files.map(f=>f.name).join(', ')
+    : 'Abhi koi batch PDF select nahi hai.';
+});
+
+$('batchRun').onclick=async()=>{
+  const files=[...$('batchFiles').files];
+  const mode=$('batchMode').value;
+  let sequence=Number.parseInt($('batchStart').value,10);
+  const digits=Math.max(1,Math.min(10,Number.parseInt($('batchDigits').value,10)||3));
+  const outStatus=$('batchStatus');
+  if(!files.length){outStatus.textContent='Pehle target PDF files select karein.';return;}
+  if(!originalBytes || !edits.length){outStatus.textContent='Pehle ek master PDF open karke edit karein.';return;}
+  if(typeof JSZip==='undefined'){outStatus.textContent='ZIP library load nahi hui.';return;}
+
+  const zip=new JSZip();
+  let changedFiles=0;
+  $('batchRun').disabled=true;
+  try{
+    for(let fi=0;fi<files.length;fi++){
+      const file=files[fi];
+      outStatus.textContent=`Applying master edit ${fi+1}/${files.length}: ${file.name}`;
+      const bytes=await file.arrayBuffer();
+      const out=await PDFLib.PDFDocument.load(bytes);
+      const pages=out.getPages();
+      if(typeof fontkit!=='undefined' && out.registerFontkit) out.registerFontkit(fontkit);
+      let uploadedFont=null;
+      if(customFontBytes && typeof fontkit!=='undefined' && out.registerFontkit) uploadedFont=await out.embedFont(customFontBytes,{subset:true});
+      const fonts={
+        Helvetica:{normal:await out.embedFont(PDFLib.StandardFonts.Helvetica),bold:await out.embedFont(PDFLib.StandardFonts.HelveticaBold),italic:await out.embedFont(PDFLib.StandardFonts.HelveticaOblique),boldItalic:await out.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique)},
+        TimesRoman:{normal:await out.embedFont(PDFLib.StandardFonts.TimesRoman),bold:await out.embedFont(PDFLib.StandardFonts.TimesRomanBold),italic:await out.embedFont(PDFLib.StandardFonts.TimesRomanItalic),boldItalic:await out.embedFont(PDFLib.StandardFonts.TimesRomanBoldItalic)},
+        Courier:{normal:await out.embedFont(PDFLib.StandardFonts.Courier),bold:await out.embedFont(PDFLib.StandardFonts.CourierBold),italic:await out.embedFont(PDFLib.StandardFonts.CourierOblique),boldItalic:await out.embedFont(PDFLib.StandardFonts.CourierBoldOblique)}
+      };
+      const localEdits=edits.map(e=>({...e}));
+      const deleteSet=new Set(localEdits.filter(e=>e.type==='deletePage').map(e=>e.page-1));
+      for(let i=pages.length-1;i>=0;i--) if(deleteSet.has(i)&&out.getPageCount()>1) out.removePage(i);
+      for(const [pStr,rot] of Object.entries(pageRotation)){
+        const idx=Number(pStr)-1;
+        if(!deleteSet.has(idx)&&idx<out.getPageCount()&&rot){const pg=out.getPages()[idx];pg.setRotation(PDFLib.degrees(((pg.getRotation().angle||0)+rot)%360));}
+      }
+      for(const e of localEdits){
+        if(e.type==='deletePage') continue;
+        const idx=e.page-1;
+        if(deleteSet.has(idx)||idx>=out.getPageCount()) continue;
+        const pg=out.getPages()[idx], sz=pg.getSize();
+        const metric=pageMetrics[e.page]||{rawWidth:sz.width,rawHeight:sz.height};
+        const sx=sz.width/metric.rawWidth, sy=sz.height/metric.rawHeight;
+        const x=e.x*sx;
+        if((e.type==='erase'||e.type==='rect')&&e.color!=='transparent'){
+          if(e.usePatch&&e.patchData){const b=await(await fetch(e.patchData)).arrayBuffer();const img=await out.embedPng(b);pg.drawImage(img,{x,y:sz.height-(e.y+e.h)*sy,width:e.w*sx,height:e.h*sy});}
+          else pg.drawRectangle({x,y:sz.height-(e.y+e.h)*sy,width:e.w*sx,height:e.h*sy,color:PDFLib.rgb(...hexRgb(e.color)),borderColor:e.type==='rect'?PDFLib.rgb(...hexRgb(e.stroke)):undefined,borderWidth:e.type==='rect'?1:0});
+        }
+        if(e.type==='text'){
+          let txt=String(e.text||'');
+          if(mode==='increment'&&txt.includes('{n}')){txt=txt.replace(/\{n\}/g,String(sequence).padStart(digits,'0'));sequence++;}
+          const font=resolvePdfLibFont(fonts, e.font, e.bold, e.italic, uploadedFont);
+          if(!font) throw new Error('Custom font missing.');
+          const fontSize=e.size*sy;
+          const baselineY=e.baselineY?(sz.height-e.baselineY*sy):(sz.height-e.y*sy-fontSize*.85);
+          const charSpace=(e.letterSpacing||0)*sx;
+          const naturalW=font.widthOfTextAtSize(txt,fontSize)+Math.max(0,txt.length-1)*charSpace;
+          const fixedW=(e.origW||e.w)?(e.origW||e.w)*sx:0;
+          const xScale=!e.expandWidth&&fixedW>0&&naturalW>0?fixedW/naturalW:1;
+          if(!e.expandWidth&&fixedW>0&&Number.isFinite(xScale)&&xScale>0){
+            pg.pushOperators(PDFLib.pushGraphicsState(),PDFLib.concatTransformationMatrix(xScale,0,0,1,x,0));
+            pg.drawText(txt,{x:0,y:baselineY,color:PDFLib.rgb(...hexRgb(e.color)),size:fontSize,font,characterSpacing:charSpace});
+            pg.pushOperators(PDFLib.popGraphicsState());
+          }else pg.drawText(txt,{x,y:baselineY,color:PDFLib.rgb(...hexRgb(e.color)),size:fontSize,font,characterSpacing:charSpace});
+        }
+        if(e.type==='image'){
+          const b=await(await fetch(e.data)).arrayBuffer();const img=e.mime==='image/png'?await out.embedPng(b):await out.embedJpg(b);
+          pg.drawImage(img,{x,y:sz.height-(e.y+e.h)*sy,width:e.w*sx,height:e.h*sy});
+        }
+      }
+      const saved=await out.save();
+      zip.file(file.name.replace(/\.pdf$/i,'')+'_edited.pdf',saved);
+      changedFiles++;
+    }
+    outStatus.textContent='ZIP taiyar ho raha hai...';
+    const blob=await zip.generateAsync({type:'blob'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='Same_Position_Batch_Edited_PDFs.zip';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    outStatus.textContent=`✔ Complete: ${changedFiles} PDF(s) processed. ZIP downloaded.`;
+  }catch(err){outStatus.textContent='Batch edit failed: '+(err&&err.message?err.message:String(err));}
+  finally{$('batchRun').disabled=false;}
+};
+
+function hexRgb(h){
+  if(!h || !h.startsWith('#') || h.length<7) return [0,0,0];
+  return [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+}
+</script>
+</body></html>
